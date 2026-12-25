@@ -1,0 +1,52 @@
+<%- include('../layouts/header') %>
+<%
+const buildPageUrl=(pageNum)=>{const params=new URLSearchParams();if(filters.q)params.set('q',filters.q);if(filters.category)params.set('category',filters.category);if(filters.brand)params.set('brand',filters.brand);if(filters.min_price!=='')params.set('min_price',filters.min_price);if(filters.max_price!=='')params.set('max_price',filters.max_price);if(filters.sort)params.set('sort',filters.sort);params.set('page',pageNum);return `/products?${params.toString()}`;};
+%>
+<div class="max-w-7xl mx-auto px-4 py-8">
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6 border-b border-brand-primary/20 pb-4">
+<div>
+<h1 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-2.5"><i class="fa-solid fa-box-open text-brand-primary"></i><span><%= t.products.allProducts %></span></h1>
+<p class="text-sm text-brand-muted mt-1"><%= lang==='ar'?'إجمالي النتائج:':'Total results:' %> <span class="text-brand-primary font-bold"><%= pagination.totalItems %></span> <%= lang==='ar'?'منتج':'products' %></p>
+</div>
+<% if(filters.q||filters.category||filters.brand||filters.min_price!==''||filters.max_price!==''){ %><a href="/products" class="btn-danger py-1.5 px-4 text-xs"><i class="fa-solid fa-xmark"></i><span><%= lang==='ar'?'مسح الفلاتر':'Clear Filters' %></span></a><% } %>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<aside class="lg:col-span-3 glass-card p-5 sticky top-28">
+<h2 class="text-base font-extrabold text-white mb-4 pb-2 border-b border-white/10 flex items-center gap-2"><i class="fa-solid fa-sliders text-brand-primary"></i><span><%= lang==='ar'?'تصفية النتائج':'Filter Products' %></span></h2>
+<form action="/products" method="GET" class="space-y-4">
+<div><label class="input-label"><%= lang==='ar'?'بحث بالاسم أو الماركة':'Search' %></label><input type="text" name="q" value="<%= filters.q %>" class="input-field text-sm" placeholder="Arduino, ESP32, Sensor..."></div>
+<div><label class="input-label"><%= t.products.category %></label><select name="category" class="input-field text-sm"><option value=""><%= lang==='ar'?'كل التصنيفات':'All Categories' %></option><% categories.forEach(cat=>{ %><option value="<%= cat.id %>" <%= String(filters.category)===String(cat.id)?'selected':'' %>><%= lang==='en'?(cat.name_en||cat.name_ar):cat.name_ar %></option><% }) %></select></div>
+<div><label class="input-label"><%= t.products.brand %></label><select name="brand" class="input-field text-sm"><option value=""><%= lang==='ar'?'كل الماركات':'All Brands' %></option><% brands.forEach(b=>{ %><option value="<%= b %>" <%= filters.brand===b?'selected':'' %>><%= b %></option><% }) %></select></div>
+<div class="grid grid-cols-2 gap-2"><div><label class="input-label"><%= lang==='ar'?'من':'Min' %></label><input type="number" name="min_price" min="0" value="<%= filters.min_price %>" class="input-field text-sm" placeholder="0"></div><div><label class="input-label"><%= lang==='ar'?'إلى':'Max' %></label><input type="number" name="max_price" min="0" value="<%= filters.max_price %>" class="input-field text-sm" placeholder="5000"></div></div>
+<div><label class="input-label"><%= lang==='ar'?'الترتيب حسب':'Sort By' %></label><select name="sort" class="input-field text-sm"><option value="newest" <%= filters.sort==='newest'?'selected':'' %>><%= lang==='ar'?'الأحدث':'Newest' %></option><option value="price_asc" <%= filters.sort==='price_asc'?'selected':'' %>><%= lang==='ar'?'السعر: من الأقل للأعلى':'Price: Low to High' %></option><option value="price_desc" <%= filters.sort==='price_desc'?'selected':'' %>><%= lang==='ar'?'السعر: من الأعلى للأقل':'Price: High to Low' %></option><option value="rating" <%= filters.sort==='rating'?'selected':'' %>><%= lang==='ar'?'الأعلى تقييماً':'Top Rated' %></option><option value="name_asc" <%= filters.sort==='name_asc'?'selected':'' %>><%= lang==='ar'?'الاسم (أ - ي)':'Name (A - Z)' %></option></select></div>
+<button type="submit" class="btn-primary w-full py-2.5 text-sm"><i class="fa-solid fa-filter"></i><span><%= lang==='ar'?'تطبيق الفلاتر':'Apply Filters' %></span></button>
+</form>
+</aside>
+<section class="lg:col-span-9">
+<% if(!products||products.length===0){ %>
+<div class="glass-card p-12 text-center"><i class="fa-solid fa-magnifying-glass-minus text-5xl text-brand-primary/40 mb-4 block"></i><h3 class="text-lg font-bold text-white mb-2"><%= lang==='ar'?'لا توجد منتجات مطابقة لبحثك':'No products match your search' %></h3><p class="text-sm text-brand-muted mb-6"><%= lang==='ar'?'جرّب تغيير كلمات البحث أو إزالة بعض الفلاتر.':'Try changing your search terms.' %></p><a href="/products" class="btn-primary"><i class="fa-solid fa-rotate-right"></i> <%= lang==='ar'?'عرض كل المنتجات':'Show All Products' %></a></div>
+<% }else{ %>
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+<% products.forEach(p=>{ %>
+<div class="glass-card overflow-hidden flex flex-col hover:border-brand-primary/60 transition-all duration-300 group">
+<a href="/products/<%= p.id %>" class="relative h-48 bg-white/5 overflow-hidden block"><img src="<%= p.main_image %>" alt="<%= p.display_name %>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"><% if(p.discount_label>0){ %><span class="absolute top-2 right-2 badge badge-danger">-<%= p.discount_label %>%</span><% } %><% if(p.is_flash_sale){ %><span class="absolute top-2 left-2 badge badge-warning"><i class="fa-solid fa-bolt ml-1"></i> Flash</span><% } %><% if(!p.in_stock){ %><div class="absolute inset-0 bg-black/70 flex items-center justify-center"><span class="badge badge-danger text-sm px-3 py-1"><%= t.products.outOfStock %></span></div><% } %></a>
+<div class="p-5 flex flex-col flex-grow space-y-3">
+<div class="flex items-center justify-between text-xs"><span class="font-bold text-brand-primary uppercase truncate"><%= p.brand||'AliTech' %></span></div>
+<a href="/products/<%= p.id %>" class="font-bold text-white text-base leading-relaxed line-clamp-2 hover:text-brand-primary transition"><%= p.display_name %></a>
+<p class="text-xs text-brand-muted line-clamp-2 leading-relaxed"><%= p.display_description||'' %></p>
+<div class="mt-auto pt-3 border-t border-white/10 space-y-3">
+<div class="flex flex-wrap items-baseline justify-between gap-2"><div class="flex items-baseline gap-2"><span class="text-xl font-black text-brand-primary"><%= p.final_price.toFixed(2) %> <%= t.currency %></span><% if(p.old_price){ %><span class="text-xs text-brand-muted line-through"><%= p.old_price.toFixed(2) %></span><% } %></div><% if(p.in_stock){ %><span class="text-[11px] text-brand-success font-bold"><i class="fa-solid fa-check-circle ml-0.5"></i> <%= lang==='ar'?'متوفر':'In Stock' %></span><% } %></div>
+<div class="grid grid-cols-2 gap-2"><a href="/products/<%= p.id %>" class="btn-secondary py-2 px-2 text-xs justify-center"><i class="fa-solid fa-eye"></i><span><%= t.orders.details %></span></a><form action="/cart/add" method="POST" class="w-full"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="product_id" value="<%= p.id %>"><input type="hidden" name="quantity" value="1"><button type="submit" class="btn-primary w-full py-2 px-2 text-xs" <%= !p.in_stock?'disabled':'' %>><i class="fa-solid fa-cart-plus"></i><span><%= lang==='ar'?'أضف للسلة':'Add' %></span></button></form></div>
+</div></div></div><% }) %></div>
+<% if(pagination.totalPages>1){ %>
+<div class="flex flex-wrap items-center justify-center gap-2 mt-10">
+<% if(pagination.currentPage>1){ %><a href="<%= buildPageUrl(pagination.currentPage-1) %>" class="btn-secondary py-2 px-4 text-sm"><i class="fa-solid fa-angle-right"></i><span><%= lang==='ar'?'السابق':'Prev' %></span></a><% } %>
+<% for(let i=1;i<=pagination.totalPages;i++){ %><% if(i===1||i===pagination.totalPages||(i>=pagination.currentPage-1&&i<=pagination.currentPage+1)){ %><a href="<%= buildPageUrl(i) %>" class="<%= i===pagination.currentPage?'btn-primary':'btn-secondary' %> py-2 px-4 text-sm"><%= i %></a><% }else if(i===pagination.currentPage-2||i===pagination.currentPage+2){ %><span class="text-brand-muted px-1">...</span><% } %><% } %>
+<% if(pagination.currentPage<pagination.totalPages){ %><a href="<%= buildPageUrl(pagination.currentPage+1) %>" class="btn-secondary py-2 px-4 text-sm"><span><%= lang==='ar'?'التالي':'Next' %></span><i class="fa-solid fa-angle-left"></i></a><% } %>
+</div>
+<% } %>
+<% } %>
+</section>
+</div>
+</div>
+<%- include('../layouts/footer') %>

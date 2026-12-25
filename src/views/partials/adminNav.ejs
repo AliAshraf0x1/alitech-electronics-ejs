@@ -1,0 +1,18 @@
+<%
+const r=user?user.role:'',full=r==='admin'||r==='manager',inv=r==='inventory',ord=r==='orders';
+const navCls=(p)=>currentPath===p?'nav-item active !py-2 !px-4 text-sm':'nav-item !py-2 !px-4 text-sm';
+%>
+<div class="glass-card p-3 mb-6 flex flex-wrap items-center gap-2">
+<% if(full||ord){ %><a href="/admin" class="<%= navCls('/admin') %>"><span><i class="fa-solid fa-chart-pie ml-1.5"></i> <%= t.admin.dashboard %></span></a><% } %>
+<% if(full||inv){ %><a href="/admin/products" class="<%= navCls('/admin/products') %>"><span><i class="fa-solid fa-box ml-1.5"></i> <%= t.admin.products %></span></a><% } %>
+<% if(full||ord){ %><a href="/admin/orders" class="<%= navCls('/admin/orders') %>"><span><i class="fa-solid fa-cart-shopping ml-1.5"></i> <%= t.admin.orders %></span></a><% } %>
+<% if(full||ord){ %><a href="/admin/special-orders" class="<%= navCls('/admin/special-orders') %>"><span><i class="fa-solid fa-file-invoice ml-1.5"></i> <%= t.admin.specialOrders %></span></a><% } %>
+<% if(full||ord){ %><a href="/admin/returns" class="<%= navCls('/admin/returns') %>"><span><i class="fa-solid fa-rotate-left ml-1.5"></i> <%= t.admin.returns %></span></a><% } %>
+<% if(full||inv){ %><a href="/admin/categories" class="<%= navCls('/admin/categories') %>"><span><i class="fa-solid fa-layer-group ml-1.5"></i> <%= lang==='ar'?'التصنيفات':'Categories' %></span></a><% } %>
+<% if(full){ %><a href="/admin/coupons" class="<%= navCls('/admin/coupons') %>"><span><i class="fa-solid fa-ticket ml-1.5"></i> <%= t.admin.coupons %></span></a><% } %>
+<% if(full){ %><a href="/admin/banners" class="<%= navCls('/admin/banners') %>"><span><i class="fa-solid fa-images ml-1.5"></i> <%= t.admin.banners %></span></a><% } %>
+<% if(full||ord){ %><a href="/admin/support" class="<%= navCls('/admin/support') %>"><span><i class="fa-solid fa-headset ml-1.5"></i> <%= t.admin.support %></span></a><% } %>
+<% if(full){ %><a href="/admin/users" class="<%= navCls('/admin/users') %>"><span><i class="fa-solid fa-users ml-1.5"></i> <%= t.admin.customers %></span></a><% } %>
+<% if(full){ %><a href="/admin/settings" class="<%= navCls('/admin/settings') %>"><span><i class="fa-solid fa-gear ml-1.5"></i> <%= t.admin.settings %></span></a><% } %>
+<a href="/" class="nav-item !py-2 !px-4 text-sm mr-auto text-brand-primary"><span><i class="fa-solid fa-store ml-1.5"></i> <%= t.admin.backToStore %></span></a>
+</div>

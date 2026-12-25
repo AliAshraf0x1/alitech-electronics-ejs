@@ -1,0 +1,10 @@
+const db=require('../config/db');
+exports.requireAuth=(req,res,next)=>{if(req.session&&req.session.user)return next();req.flash('error_msg',res.locals.lang==='ar'?'يرجى تسجيل الدخول أولاً.':'Please log in first.');req.session.returnTo=req.originalUrl;return res.redirect('/auth/login');};
+exports.requireGuest=(req,res,next)=>{if(req.session&&req.session.user)return res.redirect('/');next();};
+exports.requireRole=(...roles)=>(req,res,next)=>{if(!req.session||!req.session.user){req.flash('error_msg',res.locals.lang==='ar'?'يرجى تسجيل الدخول.':'Please log in.');req.session.returnTo=req.originalUrl;return res.redirect('/auth/login');}if(!roles.includes(req.session.user.role)){req.flash('error_msg',res.locals.lang==='ar'?'ليس لديك صلاحية للوصول لهذه الصفحة.':'You do not have permission.');return res.redirect('/');}next();};
+exports.isAdmin=exports.requireRole('admin');
+exports.isAdminOrManager=exports.requireRole('admin','manager');
+exports.canManageProducts=exports.requireRole('admin','manager','inventory');
+exports.canManageOrders=exports.requireRole('admin','manager','orders');
+exports.canManageSupport=exports.requireRole('admin','manager','orders');
+exports.refreshSessionUser=async(req,res,next)=>{if(!req.session||!req.session.user)return next();try{const r=await db.query('SELECT id,name,email,role,avatar_url,is_verified FROM users WHERE id=$1',[req.session.user.id]);if(r.rows.length===0||r.rows[0].is_verified===false)return req.session.destroy(()=>{res.clearCookie('alitech.sid');res.redirect('/auth/login');});req.session.user={id:r.rows[0].id,name:r.rows[0].name,email:r.rows[0].email,role:r.rows[0].role,avatar_url:r.rows[0].avatar_url};res.locals.user=req.session.user;return next();}catch(e){console.error('❌ refreshSessionUser:',e.message);return next();}};

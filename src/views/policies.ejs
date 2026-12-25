@@ -1,0 +1,65 @@
+<%- include('layouts/header') %>
+
+<%
+    const isAr = lang === 'ar';
+%>
+
+<div class="max-w-4xl mx-auto px-4 py-10">
+    <div class="glass-card p-8 border border-brand-primary/25 space-y-6">
+        <h1 class="text-2xl sm:text-3xl font-black text-white border-b border-brand-primary/20 pb-4 flex items-center gap-2.5">
+            <i class="fa-solid fa-shield-halved text-brand-primary"></i>
+            <span><%= isAr ? 'سياسة الإرجاع والاستبدال والشروط' : 'Return, Exchange & Store Policies' %></span>
+        </h1>
+
+        <div class="space-y-4 text-sm text-brand-metal leading-relaxed">
+            <section class="bg-black/30 p-5 rounded-xl border border-white/10">
+                <h2 class="text-brand-primary font-bold mb-2"><%= isAr ? '1. سياسة الإرجاع والاستبدال' : '1. Return & Exchange Policy' %></h2>
+                <p class="text-brand-muted">
+                    <%= isAr
+                        ? 'يحق للعميل طلب استرجاع أو استبدال أي قطعة إلكترونية خلال 14 يوماً من تاريخ الاستلام، بشرط أن تكون القطعة بحالتها الأصلية وغير مستخدمة في لحام أو توصيل، ومعها الفاتورة الأصلية. قطع الحساسات أو الدوائر المحروقة بسبب التوصيل الخاطئ لا تشملها سياسة الاستبدال.'
+                        : 'Customers may request a return or exchange within 14 days of delivery, provided the component is in original condition, unsoldered, and accompanied by the invoice. Burned components due to incorrect wiring are not covered.' %>
+                </p>
+            </section>
+
+            <section class="bg-black/30 p-5 rounded-xl border border-white/10">
+                <h2 class="text-brand-primary font-bold mb-2"><%= isAr ? '2. الشحن والتوصيل' : '2. Shipping & Delivery' %></h2>
+                <p class="text-brand-muted">
+                    <%= isAr
+                        ? 'نوفر الشحن لجميع محافظات مصر عبر شركات الشحن الموثوقة. تستغرق مدة التجهيز من 24 إلى 48 ساعة عمل، ومدة التوصيل حسب المحافظة من 1 إلى 4 أيام. يمكنك أيضاً استلام طلبك مباشرة أو التنسيق عبر واتساب 01109548290.'
+                        : 'We ship across Egypt via trusted couriers. Processing takes 24-48 business hours, and delivery takes 1-4 days depending on governorate. You can also coordinate directly via WhatsApp 01109548290.' %>
+                </p>
+            </section>
+
+            <section class="bg-black/30 p-5 rounded-xl border border-white/10">
+                <h2 class="text-brand-primary font-bold mb-2"><%= isAr ? '3. الدفع والتحويل' : '3. Payment & Transfer' %></h2>
+                <p class="text-brand-muted">
+                    <%= isAr
+                        ? 'نقبل الدفع عند الاستلام (كاش) أو التحويل عبر إنستا باي / فودافون كاش إلى رقم 01109548290، مع رفع صورة إثبات التحويل عند تأكيد الطلب. جميع الأسعار المعروضة بالجنيه المصري وتشمل ضريبة القيمة المضافة إن وجدت.'
+                        : 'We accept Cash on Delivery (COD) or InstaPay / Vodafone Cash transfer to 01109548290 with a payment proof screenshot. All prices are in EGP.' %>
+                </p>
+            </section>
+
+            <section class="bg-black/30 p-5 rounded-xl border border-white/10">
+                <h2 class="text-brand-primary font-bold mb-2"><%= isAr ? '4. الدعم الفني والاستشارات' : '4. Technical Support' %></h2>
+                <p class="text-brand-muted">
+                    <%= isAr
+                        ? 'فريق AliTech Electronics يقدم استشارات فنية مجانية لطلبة الهندسة عبر قسم "الاستشارات الفنية" داخل الموقع أو عبر رسائل صفحة الفيسبوك وواتساب. جميع الحقوق محفوظة لمتجر AliTech Electronics.'
+                        : 'AliTech Electronics provides technical support for engineering students via the Support section or WhatsApp/Facebook. All rights reserved.' %>
+                </p>
+            </section>
+        </div>
+
+        <div class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <a href="https://wa.me/201109548290" target="_blank" rel="noopener noreferrer" class="btn-success px-6 py-2.5 text-sm">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span>01109548290</span>
+            </a>
+            <a href="/" class="btn-secondary px-6 py-2.5 text-sm">
+                <i class="fa-solid fa-house"></i>
+                <span><%= t.nav.home %></span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<%- include('layouts/footer') %>

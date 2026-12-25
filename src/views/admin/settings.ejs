@@ -1,0 +1,32 @@
+<%- include('../layouts/header') %>
+<% const isAr=lang==='ar'; %>
+<div class="max-w-7xl mx-auto px-4 py-8">
+<%- include('../partials/adminNav') %>
+<h1 class="text-2xl font-black text-white mb-6"><i class="fa-solid fa-gear text-brand-primary ml-2"></i> <%= t.admin.settings %></h1>
+<div class="glass-card p-6 border border-brand-primary/30 max-w-3xl mb-8">
+<form action="/admin/settings" method="POST" class="space-y-4">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div><label class="input-label"><%= isAr?'اسم المتجر':'Store Name' %></label><input type="text" name="store_name" value="<%= settings.store_name||'AliTech Electronics' %>" class="input-field text-sm" required></div>
+<div><label class="input-label"><%= isAr?'شريط الإعلانات':'Announcement Bar' %></label><input type="text" name="announcement_text" value="<%= settings.announcement_text||'' %>" class="input-field text-sm"></div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="input-label"><%= isAr?'رقم الدفع':'Payment Number' %></label><input type="text" name="payment_number" value="<%= settings.payment_number||'01109548290' %>" class="input-field text-sm" dir="ltr" required></div><div><label class="input-label"><%= isAr?'رقم واتساب':'WhatsApp Number' %></label><input type="text" name="whatsapp_number" value="<%= settings.whatsapp_number||'01109548290' %>" class="input-field text-sm" dir="ltr"></div></div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="input-label"><%= t.auth.email %></label><input type="email" name="contact_email" value="<%= settings.contact_email||'' %>" class="input-field text-sm" dir="ltr"></div><div><label class="input-label"><%= t.auth.phone %></label><input type="text" name="contact_phone" value="<%= settings.contact_phone||'' %>" class="input-field text-sm" dir="ltr"></div></div>
+<div><label class="input-label"><%= isAr?'العنوان':'Address' %></label><input type="text" name="address" value="<%= settings.address||'' %>" class="input-field text-sm"></div>
+<button type="submit" class="btn-primary px-8 py-2.5 text-sm"><i class="fa-solid fa-floppy-disk"></i> <%= isAr?'حفظ الإعدادات':'Save Settings' %></button>
+</form>
+</div>
+<div class="glass-card p-6 max-w-4xl">
+<h2 class="text-lg font-extrabold text-white mb-4 pb-2 border-b border-white/10"><i class="fa-solid fa-truck-fast text-brand-primary ml-1.5"></i> <%= isAr?'إدارة أسعار الشحن':'Shipping Rates' %></h2>
+<form action="/admin/shipping" method="POST" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end mb-5">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div><label class="input-label"><%= t.cart.governorate %></label><input type="text" name="governorate" class="input-field text-sm" required></div>
+<div><label class="input-label"><%= t.cart.center %></label><input type="text" name="center" class="input-field text-sm" required></div>
+<div><label class="input-label"><%= t.cart.shipping %> (<%= t.currency %>)</label><input type="number" name="cost" min="0" step="0.01" class="input-field text-sm" required></div>
+<button type="submit" class="btn-primary py-2.5 text-sm"><i class="fa-solid fa-plus"></i> <%= isAr?'إضافة':'Add' %></button>
+</form>
+<div class="overflow-x-auto max-h-72 overflow-y-auto"><table class="w-full text-xs text-start">
+<thead><tr class="text-brand-muted border-b border-white/10"><th class="p-2 text-start"><%= t.cart.governorate %></th><th class="p-2 text-start"><%= t.cart.center %></th><th class="p-2 text-start"><%= t.cart.shipping %></th><th class="p-2 text-end"></th></tr></thead>
+<tbody><% (shippingRates||[]).forEach(sr=>{ %><tr class="border-b border-white/5"><td class="p-2 text-white"><%= sr.governorate %></td><td class="p-2 text-brand-metal"><%= sr.center %></td><td class="p-2 text-brand-primary font-bold"><%= Number(sr.cost).toFixed(2) %> <%= t.currency %></td><td class="p-2 text-end"><form action="/admin/shipping/<%= sr.id %>/delete" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn-danger !py-1 !px-2 text-xs"><i class="fa-solid fa-trash"></i></button></form></td></tr><% }) %></tbody>
+</table></div>
+</div>
+</div>
+<%- include('../layouts/footer') %>

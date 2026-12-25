@@ -1,0 +1,41 @@
+<%- include('layouts/header') %>
+<%
+const isAr=lang==='ar';
+const pts=profileUser.points_balance||0;
+const pv=Number(settings.point_value_egp||0.25);
+const minP=Number(settings.min_redeem_points||20);
+const epp=Number(settings.points_per_egp||10);
+const txLabels={earned:'نقاط من طلب',redeemed:'استبدال نقاط',admin_add:'إضافة من الإدارة',admin_deduct:'خصم من الإدارة',referral:'مكافأة دعوة',refund:'استرداد نقاط'};
+%>
+<div class="max-w-6xl mx-auto px-4 py-8">
+<div class="glass-card p-6 mb-6 flex flex-wrap items-center justify-between gap-4 border border-brand-primary/25">
+<div class="flex items-center gap-4"><div class="w-16 h-16 rounded-full bg-brand-primary/20 border-2 border-brand-primary flex items-center justify-center text-brand-primary text-2xl font-black"><%= (profileUser.name||'U').charAt(0).toUpperCase() %></div><div><h1 class="text-2xl font-black text-white"><%= profileUser.name %></h1><p class="text-xs text-brand-muted" dir="ltr"><%= profileUser.email %></p><span class="badge badge-primary mt-1"><%= roleLabels[profileUser.role]||profileUser.role %></span></div></div>
+<div class="flex flex-wrap gap-2"><a href="/my-orders" class="btn-secondary py-2 px-4 text-xs"><i class="fa-solid fa-clipboard-list"></i> <%= t.nav.myOrders %> (<%= ordersCount %>)</a><a href="/wishlist" class="btn-secondary py-2 px-4 text-xs"><i class="fa-regular fa-heart"></i> <%= t.nav.wishlist %></a></div>
+</div>
+<div class="glass-card p-6 mb-6 border border-amber-400/40 bg-amber-400/5">
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div><h2 class="text-lg font-extrabold text-amber-300 flex items-center gap-2"><i class="fa-solid fa-coins"></i> <%= isAr?'نقاط الولاء':'Loyalty Points' %></h2><p class="text-xs text-brand-muted mt-1"><%= isAr?`كل ${epp} جنيه = 1 نقطة • قيمة النقطة = ${pv} جنيه عند الخصم • أقل استبدال = ${minP} نقطة`:`${epp} EGP = 1 point • 1 point = ${pv} EGP • Min redeem = ${minP} points` %></p></div>
+<div class="text-center"><span class="text-4xl font-black text-amber-300"><%= pts %></span><p class="text-xs text-brand-muted"><%= isAr?'نقطة متاحة':'Points' %></p></div>
+</div>
+<p class="text-xs text-brand-success mt-3"><i class="fa-solid fa-circle-info ml-1"></i> <%= isAr?`قيمة نقاطك الحالية كخصم = ${(pts*pv).toFixed(2)} جنيه`:`Your points value = ${(pts*pv).toFixed(2)} EGP` %></p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<div class="lg:col-span-6 space-y-6">
+<div class="glass-card p-5"><h2 class="text-base font-extrabold text-white mb-4 pb-2 border-b border-white/10"><i class="fa-solid fa-user-pen text-brand-primary ml-1.5"></i> <%= isAr?'بياناتي الشخصية':'Personal Info' %></h2>
+<form action="/profile/update" method="POST" class="space-y-4"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div><label class="input-label"><%= t.auth.name %></label><input type="text" name="name" value="<%= profileUser.name||'' %>" class="input-field text-sm" required></div><div><label class="input-label"><%= t.auth.phone %></label><input type="text" name="phone" value="<%= profileUser.phone||'' %>" class="input-field text-sm" dir="ltr"></div><div><label class="input-label"><%= isAr?'العنوان':'Address' %></label><input type="text" name="address" value="<%= profileUser.address||'' %>" class="input-field text-sm"></div><div><label class="input-label"><%= isAr?'نبذة':'Bio' %></label><input type="text" name="bio" value="<%= profileUser.bio||'' %>" class="input-field text-sm"></div><button type="submit" class="btn-primary py-2.5 px-6 text-sm"><i class="fa-solid fa-floppy-disk"></i> <%= isAr?'حفظ':'Save' %></button></form></div>
+<div class="glass-card p-5"><h2 class="text-base font-extrabold text-white mb-4 pb-2 border-b border-white/10"><i class="fa-solid fa-lock text-brand-primary ml-1.5"></i> <%= isAr?'تغيير كلمة المرور':'Change Password' %></h2>
+<form action="/profile/password" method="POST" class="space-y-4"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div><label class="input-label"><%= isAr?'الحالية':'Current' %></label><input type="password" name="current_password" class="input-field text-sm" dir="ltr" required></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div><label class="input-label"><%= isAr?'الجديدة':'New' %></label><input type="password" name="new_password" class="input-field text-sm" dir="ltr" required minlength="8"></div><div><label class="input-label"><%= t.auth.confirmPassword %></label><input type="password" name="confirm_password" class="input-field text-sm" dir="ltr" required minlength="8"></div></div><button type="submit" class="btn-secondary py-2.5 px-6 text-sm"><i class="fa-solid fa-key"></i> <%= isAr?'تحديث':'Update' %></button></form></div>
+</div>
+<div class="lg:col-span-6 space-y-6">
+<div class="glass-card p-5"><h2 class="text-base font-extrabold text-white mb-4 pb-2 border-b border-white/10"><i class="fa-solid fa-clock-rotate-left text-amber-300 ml-1.5"></i> <%= isAr?'سجل النقاط':'Points History' %></h2>
+<% if(!pointsTransactions||!pointsTransactions.length){ %><p class="text-xs text-brand-muted text-center py-4"><%= isAr?'لا توجد حركات نقاط بعد.':'No points history yet.' %></p><% }else{ %>
+<div class="overflow-x-auto max-h-72 overflow-y-auto"><table class="w-full text-xs text-start"><thead><tr class="text-brand-muted border-b border-white/10"><th class="p-2 text-start"><%= isAr?'التاريخ':'Date' %></th><th class="p-2 text-start"><%= isAr?'النوع':'Type' %></th><th class="p-2 text-center"><%= isAr?'النقاط':'Points' %></th><th class="p-2 text-start"><%= isAr?'ملاحظة':'Note' %></th></tr></thead><tbody>
+<% pointsTransactions.forEach(tx=>{ const pos=Number(tx.points)>0; %><tr class="border-b border-white/5"><td class="p-2 text-brand-muted"><%= new Date(tx.created_at).toLocaleDateString(isAr?'ar-EG':'en-US') %></td><td class="p-2 text-white"><%= txLabels[tx.type]||tx.type %></td><td class="p-2 text-center font-bold <%= pos?'text-brand-success':'text-brand-danger' %>"><%= pos?'+':'' %><%= tx.points %></td><td class="p-2 text-brand-muted truncate max-w-[150px]"><%= tx.note||'-' %></td></tr><% }) %>
+</tbody></table></div><% } %></div>
+<div class="glass-card p-5"><h2 class="text-base font-extrabold text-white mb-4 pb-2 border-b border-white/10"><i class="fa-solid fa-location-dot text-brand-primary ml-1.5"></i> <%= isAr?'العناوين المحفوظة':'Saved Addresses' %></h2>
+<form action="/profile/addresses" method="POST" class="space-y-3 mb-6 bg-black/30 p-4 rounded-xl border border-white/10"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="text" name="title" class="input-field text-sm" placeholder="اسم العنوان" required><input type="text" name="phone" class="input-field text-sm" placeholder="<%= t.auth.phone %>" dir="ltr" required></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><input type="text" name="governorate" class="input-field text-sm" placeholder="<%= t.cart.governorate %>" required><input type="text" name="center" class="input-field text-sm" placeholder="<%= t.cart.center %>" required></div><input type="text" name="address_details" class="input-field text-sm" placeholder="<%= t.cart.addressDetails %>" required><button type="submit" class="btn-primary py-2 px-5 text-xs w-full"><i class="fa-solid fa-plus"></i> <%= isAr?'إضافة العنوان':'Add Address' %></button></form>
+<% if(!addresses||!addresses.length){ %><p class="text-xs text-brand-muted text-center"><%= isAr?'لا توجد عناوين.':'No addresses.' %></p><% }else{ %><div class="space-y-3"><% addresses.forEach(a=>{ %><div class="bg-black/40 border border-white/10 rounded-xl p-3 flex items-start justify-between gap-3"><div class="text-xs space-y-1"><p class="font-bold text-white text-sm"><%= a.title %></p><p class="text-brand-primary"><%= a.governorate %> - <%= a.center %></p><p class="text-brand-muted"><%= a.address_details %></p><p class="text-brand-muted" dir="ltr"><%= a.phone %></p></div><form action="/profile/addresses/<%= a.id %>/delete" method="POST"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn-danger !py-1 !px-2 text-xs"><i class="fa-solid fa-trash"></i></button></form></div><% }) %></div><% } %></div>
+</div>
+</div>
+</div>
+<%- include('layouts/footer') %>

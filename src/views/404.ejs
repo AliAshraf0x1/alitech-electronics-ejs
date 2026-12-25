@@ -1,0 +1,43 @@
+<%- include('layouts/header') %>
+
+<section class="max-w-lg mx-auto px-4 py-20 text-center animate-fadeIn">
+    <div class="glass-card p-10">
+        
+        <!-- اللوجو -->
+        <div class="flex justify-center mb-6">
+            <img src="/images/logo.png" 
+                 alt="AliTech Electronics" 
+                 class="h-20 w-auto object-contain drop-shadow-[0_0_12px_rgba(0,168,232,0.45)]">
+        </div>
+
+        <!-- رقم الخطأ -->
+        <h1 class="text-7xl font-black text-brand-primary tracking-wider drop-shadow-[0_0_15px_rgba(0,168,232,0.4)] mb-3">
+            404
+        </h1>
+
+        <h2 class="text-xl font-extrabold text-white mb-2">
+            <%= lang === 'ar' ? 'عذراً، الصفحة غير موجودة!' : 'Oops, Page Not Found!' %>
+        </h2>
+
+        <p class="text-sm text-brand-muted leading-relaxed mb-8">
+            <%= lang === 'ar' 
+                ? 'ربما تم نقل الرابط أو حذفه أو أنك أدخلت عنواناً غير صحيح. يمكنك العودة للمتجر وتصفح قطع الإلكترونيات.' 
+                : 'The link may have been moved, removed, or you entered an incorrect URL. Head back to the store and browse electronics.' %>
+        </p>
+
+        <!-- أزرار العودة -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+            <a href="/" class="btn-primary">
+                <i class="fa-solid fa-house"></i>
+                <span><%= t.nav.home %></span>
+            </a>
+            <a href="/products" class="btn-secondary">
+                <i class="fa-solid fa-box-open"></i>
+                <span><%= t.nav.products %></span>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<%- include('layouts/footer') %>

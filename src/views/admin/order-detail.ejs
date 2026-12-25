@@ -1,0 +1,32 @@
+<%- include('../layouts/header') %>
+<% const isAr=lang==='ar'; %>
+<div class="max-w-5xl mx-auto px-4 py-8">
+<%- include('../partials/adminNav') %>
+<div class="flex items-center justify-between mb-6"><h1 class="text-2xl font-black text-white flex items-center gap-2.5"><i class="fa-solid fa-receipt text-brand-primary"></i><%= isAr?'تفاصيل الطلب':'Order' %> #<%= order.id %></h1><a href="/admin/orders" class="btn-secondary py-1.5 px-4 text-xs"><i class="fa-solid fa-arrow-right"></i> <%= isAr?'العودة':'Back' %></a></div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+<div class="glass-card p-5"><h2 class="text-brand-primary font-extrabold mb-3 pb-2 border-b border-white/10"><i class="fa-solid fa-user ml-1.5"></i><%= t.invoice.customer %></h2><p class="text-sm mb-1"><strong>Name:</strong> <%= order.customer_name %></p><p class="text-sm mb-1"><strong>Email:</strong> <span dir="ltr"><%= order.customer_email||'-' %></span></p><p class="text-sm mb-1"><strong>Phone:</strong> <span dir="ltr"><%= order.phone %></span></p><% if(order.user_id){ %><a href="/admin/users/<%= order.user_id %>" class="text-xs text-brand-primary underline"><%= isAr?'عرض ملف العميل الكامل':'View Full Customer Profile' %></a><% } %></div>
+<div class="glass-card p-5"><h2 class="text-brand-primary font-extrabold mb-3 pb-2 border-b border-white/10"><i class="fa-solid fa-truck-fast ml-1.5"></i><%= t.invoice.shipping %></h2><p class="text-sm mb-1"><strong>Governorate:</strong> <%= order.governorate %> - <%= order.center %></p><p class="text-sm mb-1"><strong>Address:</strong> <%= order.shipping_address %></p><p class="text-sm"><strong>Payment:</strong> <%= order.payment_method==='online'?(isAr?'أونلاين':'Online'):'COD' %></p></div>
+</div>
+<div class="glass-card p-5 mb-6">
+<h2 class="text-brand-primary font-extrabold mb-3 pb-2 border-b border-white/10"><i class="fa-solid fa-boxes-stacked ml-1.5"></i><%= isAr?'المنتجات':'Items' %></h2>
+<table class="w-full text-sm text-start"><thead><tr class="text-xs text-brand-muted border-b border-white/10"><th class="p-2 text-start"><%= t.invoice.product %></th><th class="p-2 text-center"><%= t.invoice.qty %></th><th class="p-2 text-center"><%= t.invoice.price %></th><th class="p-2 text-end"><%= t.invoice.total %></th></tr></thead><tbody>
+<% items.forEach(it=>{ const u=Number(it.unit_price||0),q=Number(it.quantity||0); %><tr class="border-b border-white/5"><td class="p-2 text-white"><%= lang==='en'?(it.product_name_en||it.product_name_ar):(it.product_name_ar||it.product_name_en) %></td><td class="p-2 text-center"><%= q %></td><td class="p-2 text-center"><%= u.toFixed(2) %></td><td class="p-2 text-end font-bold text-brand-primary"><%=(u*q).toFixed(2) %></td></tr><% }) %>
+</tbody></table>
+<div class="mt-4 space-y-1 text-sm">
+<div class="flex justify-between"><span>Shipping:</span><span><%= order.shipping_cost.toFixed(2) %> <%= t.currency %></span></div>
+<% if(order.discount_amount>0){ %><div class="flex justify-between text-brand-success"><span>Discount <%= order.coupon_code?`(${order.coupon_code})`:'' %>:</span><span>- <%= order.discount_amount.toFixed(2) %></span></div><% } %>
+<% if(order.points_used>0){ %><div class="flex justify-between text-amber-300"><span>Points Used (<%= order.points_used %>):</span><span>- <%= order.points_discount.toFixed(2) %> <%= t.currency %></span></div><% } %>
+<div class="flex justify-between text-lg font-black text-brand-primary pt-2 border-t border-white/10"><span>Total:</span><span><%= order.total_amount.toFixed(2) %> <%= t.currency %></span></div>
+<% if(order.points_earned>0){ %><p class="text-xs text-brand-success pt-2"><i class="fa-solid fa-gift ml-1"></i> <%= isAr?'العميل حصل على':'Customer earned' %> <%= order.points_earned %> <%= isAr?'نقطة':'pts' %></p><% } %>
+</div>
+<% if(order.payment_proof_url){ %><div class="mt-3"><p class="text-xs text-brand-warning mb-1">Payment Proof:</p><a href="<%= order.payment_proof_url %>" target="_blank"><img src="<%= order.payment_proof_url %>" class="max-h-40 rounded-lg border border-white/20"></a></div><% } %>
+</div>
+<div class="glass-card p-5 mb-6"><h2 class="text-brand-primary font-extrabold mb-3 pb-2 border-b border-white/10"><i class="fa-solid fa-flag ml-1.5"></i><%= isAr?'تحديث الحالة':'Update Status' %></h2>
+<form action="/admin/orders/<%= order.id %>/status" method="POST" class="flex flex-wrap gap-3 items-center"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><select name="status" class="input-field text-sm w-52"><option value="pending" <%= order.status==='pending'?'selected':'' %>><%= t.orders.pending %></option><option value="shipped" <%= order.status==='shipped'?'selected':'' %>><%= t.orders.shipped %></option><option value="delivered" <%= order.status==='delivered'?'selected':'' %>><%= t.orders.delivered %></option><option value="cancelled" <%= order.status==='cancelled'?'selected':'' %>><%= t.orders.cancelled %></option></select><button type="submit" class="btn-primary py-2 px-5 text-sm"><i class="fa-solid fa-check"></i> <%= isAr?'تحديث وإشعار':'Update & Notify' %></button></form>
+<p class="text-xs text-brand-muted mt-2"><i class="fa-solid fa-circle-info ml-1"></i> <%= isAr?'عند "تم التوصيل" تُضاف نقاط تلقائياً للعميل. عند الإلغاء تُسترد النقاط المستخدمة.':'Delivered auto-awards points. Cancelled refunds used points.' %></p>
+</div>
+<div class="glass-card p-5 border border-brand-primary/30"><h2 class="text-brand-primary font-extrabold mb-3 pb-2 border-b border-white/10"><i class="fa-solid fa-comment-dots ml-1.5"></i><%= isAr?'رد على العميل':'Reply to Customer' %></h2>
+<form action="/admin/orders/<%= order.id %>/reply" method="POST" class="space-y-3"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><textarea name="message" rows="4" class="input-field text-sm" placeholder="<%= isAr?'رسالتك للعميل (تصل إشعار + إيميل):':'Message (notif + email):' %>" required minlength="3"></textarea><button type="submit" class="btn-primary py-2.5 px-6 text-sm"><i class="fa-solid fa-paper-plane"></i> <%= isAr?'إرسال الرد':'Send' %></button></form>
+</div>
+</div>
+<%- include('../layouts/footer') %>

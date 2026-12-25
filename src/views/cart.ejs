@@ -1,0 +1,428 @@
+<%- include('layouts/header') %>
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+    <h1 class="text-2xl sm:text-3xl font-black text-white mb-6 flex items-center gap-2.5 border-b border-brand-primary/20 pb-4">
+        <i class="fa-solid fa-cart-shopping text-brand-primary"></i>
+        <span><%= t.cart.title %></span>
+        <% if (totalCount > 0) { %>
+            <span class="badge badge-primary text-sm"><%= totalCount %></span>
+        <% } %>
+    </h1>
+
+    <!-- بيانات التهيئة للسكريبت بدون أي وسوم EJS داخل الـ script -->
+    <div id="cart-config"
+         data-shipping="<%= JSON.stringify(shippingRates || []) %>"
+         data-lang="<%= lang %>"
+         data-currency="<%= t.currency %>"
+         data-select-center="<%= lang === 'ar' ? 'اختر المركز' : 'Select Center' %>"
+         data-copied-msg="<%= lang === 'ar' ? 'تم نسخ رقم التحويل بنجاح!' : 'Payment number copied!' %>">
+    </div>
+
+    <% if (!cartItems || cartItems.length === 0) { %>
+        <!-- ============================================ -->
+        <!-- حالة السلة الفارغة -->
+        <!-- ============================================ -->
+        <div class="glass-card p-12 text-center max-w-xl mx-auto">
+            <i class="fa-solid fa-cart-shopping text-6xl text-brand-primary/30 mb-5 block"></i>
+            <h2 class="text-xl font-extrabold text-white mb-2"><%= t.cart.empty %></h2>
+            <p class="text-sm text-brand-muted mb-6">
+                <%= lang === 'ar' ? 'تصفح مئات قطع الإلكترونيات وأضف ما تحتاجه لمشاريعك.' : 'Browse hundreds of electronics and add what you need for your projects.' %>
+            </p>
+            <a href="/products" class="btn-primary px-8 py-3">
+                <i class="fa-solid fa-box-open"></i>
+                <span><%= t.cart.goStore %></span>
+            </a>
+        </div>
+    <% } else { %>
+        <!-- ============================================ -->
+        <!-- محتوى السلة -->
+        <!-- ============================================ -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- قائمة المنتجات -->
+            <section class="lg:col-span-7 space-y-4">
+                <% cartItems.forEach(item => { %>
+                    <div class="glass-card p-4 flex flex-col sm:flex-row items-center gap-4">
+                        
+                        <!-- صورة المنتج -->
+                        <a href="/products/<%= item.product_id %>" class="w-24 h-24 rounded-lg bg-white/5 border border-white/10 overflow-hidden shrink-0 block">
+                            <img src="<%= item.image %>" alt="<%= lang === 'en' ? item.name_en : item.name_ar %>" class="w-full h-full object-cover">
+                        </a>
+
+                        <!-- معلومات المنتج -->
+                        <div class="flex-grow text-center sm:text-start w-full">
+                            <% if (item.brand) { %>
+                                <span class="text-[11px] font-bold text-brand-primary uppercase"><%= item.brand %></span>
+                            <% } %>
+                            <a href="/products/<%= item.product_id %>" class="block font-bold text-white hover:text-brand-primary transition text-sm sm:text-base mb-1">
+                                <%= lang === 'en' ? (item.name_en || item.name_ar) : (item.name_ar || item.name_en) %>
+                            </a>
+                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs text-brand-muted">
+                                <span>
+                                    <%= lang === 'ar' ? 'سعر الوحدة:' : 'Unit Price:' %>
+                                    <strong class="text-brand-primary"><%= item.unit_price.toFixed(2) %> <%= t.currency %></strong>
+                                </span>
+                                <% if (!item.in_stock) { %>
+                                    <span class="badge badge-danger">
+                                        <%= lang === 'ar' ? `المتوفر ${item.stock_quantity} فقط` : `Only ${item.stock_quantity} left` %>
+                                    </span>
+                                <% } %>
+                            </div>
+                        </div>
+
+                        <!-- التحكم في الكمية -->
+                        <div class="flex items-center gap-3 shrink-0">
+                            <div class="flex items-center bg-black/40 border border-white/15 rounded-lg">
+                                <form action="/cart/update" method="POST">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <input type="hidden" name="product_id" value="<%= item.product_id %>">
+                                    <input type="hidden" name="action" value="dec">
+                                    <button type="submit" class="px-3 py-2 text-brand-primary font-bold hover:bg-white/5 transition">-</button>
+                                </form>
+                                <span class="px-3 py-2 text-white font-bold text-sm min-w-[36px] text-center"><%= item.quantity %></span>
+                                <form action="/cart/update" method="POST">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <input type="hidden" name="product_id" value="<%= item.product_id %>">
+                                    <input type="hidden" name="action" value="inc">
+                                    <button type="submit" class="px-3 py-2 text-brand-primary font-bold hover:bg-white/5 transition">+</button>
+                                </form>
+                            </div>
+
+                            <!-- الإجمالي الفرعي للعنصر -->
+                            <div class="text-start min-w-[90px]">
+                                <span class="block text-xs text-brand-muted"><%= t.orders.total %></span>
+                                <span class="font-black text-brand-primary text-sm"><%= item.line_total.toFixed(2) %></span>
+                            </div>
+
+                            <!-- حذف العنصر -->
+                            <form action="/cart/update" method="POST">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <input type="hidden" name="product_id" value="<%= item.product_id %>">
+                                <input type="hidden" name="action" value="remove">
+                                <button type="submit" class="btn-danger p-2 text-xs" title="<%= lang === 'ar' ? 'حذف' : 'Remove' %>">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+                <% }) %>
+            </section>
+
+            <!-- ملخص الطلب ونموذج الإتمام -->
+            <aside class="lg:col-span-5 space-y-5 sticky top-28">
+                
+                <!-- ملخص الحساب -->
+                <div class="glass-card p-5 space-y-3">
+                    <h2 class="font-extrabold text-white pb-2 border-b border-white/10 flex items-center gap-2">
+                        <i class="fa-solid fa-receipt text-brand-primary"></i>
+                        <span><%= lang === 'ar' ? 'ملخص الطلب' : 'Order Summary' %></span>
+                    </h2>
+
+                    <!-- كوبون الخصم -->
+                    <% if (appliedCoupon) { %>
+                        <div class="bg-brand-success/10 border border-brand-success/40 rounded-lg p-3 flex items-center justify-between">
+                            <div class="text-xs text-brand-success font-bold">
+                                <i class="fa-solid fa-ticket ml-1"></i>
+                                <span><%= appliedCoupon.code %> (-<%= appliedCoupon.discount_percent %>%)</span>
+                            </div>
+                            <form action="/cart/coupon/remove" method="POST">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <button type="submit" class="text-xs text-brand-danger hover:underline font-bold">
+                                    <%= lang === 'ar' ? 'إزالة' : 'Remove' %>
+                                </button>
+                            </form>
+                        </div>
+                    <% } else { %>
+                        <form action="/cart/coupon" method="POST" class="flex gap-2">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <input type="text" name="code" class="input-field text-sm py-2 uppercase" placeholder="<%= t.cart.couponPlaceholder %>">
+                            <button type="submit" class="btn-secondary py-2 px-4 text-xs shrink-0"><%= t.cart.applyCoupon %></button>
+                        </form>
+                    <% } %>
+
+                    <div class="flex justify-between text-sm text-brand-muted pt-2">
+                        <span><%= t.cart.subtotal %>:</span>
+                        <span class="font-bold text-white" id="summary-subtotal" data-subtotal="<%= subtotal %>"><%= subtotal.toFixed(2) %> <%= t.currency %></span>
+                    </div>
+
+                    <div class="<%= discountAmount > 0 ? 'flex' : 'hidden' %> justify-between text-sm text-brand-success" id="summary-discount-row">
+                        <span><%= t.cart.discountLabel %>:</span>
+                        <span class="font-bold" id="summary-discount" data-discount="<%= discountAmount %>">- <%= discountAmount.toFixed(2) %> <%= t.currency %></span>
+                    </div>
+
+                    <div class="flex justify-between text-sm text-brand-muted">
+                        <span><%= t.cart.shipping %>:</span>
+                        <span class="font-bold text-white" id="summary-shipping">0.00 <%= t.currency %></span>
+                    </div>
+
+                    <div class="flex justify-between text-lg font-black text-white pt-3 border-t border-white/10">
+                        <span><%= t.cart.total %>:</span>
+                        <span class="text-brand-primary" id="summary-total"><%= (subtotal - discountAmount).toFixed(2) %> <%= t.currency %></span>
+                    </div>
+                </div>
+
+                <!-- نموذج بيانات الشحن والدفع -->
+                <div class="glass-card p-5">
+                    <h2 class="font-extrabold text-white pb-2 border-b border-white/10 flex items-center gap-2 mb-4">
+                        <i class="fa-solid fa-truck-fast text-brand-primary"></i>
+                        <span><%= t.cart.shippingInfo %></span>
+                    </h2>
+
+                    <form id="checkout-form" 
+                          action="/cart/checkout?_csrf=<%= csrfToken %>" 
+                          method="POST" 
+                          enctype="multipart/form-data" 
+                          class="space-y-4">
+                        
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                        <!-- العناوين المحفوظة -->
+                        <% if (user && addresses && addresses.length > 0) { %>
+                            <div>
+                                <label class="input-label"><%= lang === 'ar' ? 'اختر من عناوينك المحفوظة (اختياري)' : 'Use a Saved Address (Optional)' %></label>
+                                <select id="saved-address-select" class="input-field text-sm border-brand-primary/50">
+                                    <option value="">-- <%= lang === 'ar' ? 'إدخال عنوان جديد يدوياً' : 'Enter new address manually' %> --</option>
+                                    <% addresses.forEach(addr => { %>
+                                        <option value="<%= addr.id %>"
+                                                data-gov="<%= addr.governorate %>"
+                                                data-center="<%= addr.center %>"
+                                                data-details="<%= addr.address_details %>"
+                                                data-phone="<%= addr.phone %>">
+                                            <%= addr.title %> (<%= addr.governorate %> - <%= addr.center %>)
+                                        </option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                        <% } %>
+
+                        <!-- المحافظة -->
+                        <div>
+                            <label for="governorate" class="input-label"><%= t.cart.governorate %></label>
+                            <select id="governorate" name="governorate" class="input-field text-sm" required>
+                                <option value="">-- <%= lang === 'ar' ? 'اختر المحافظة' : 'Select Governorate' %> --</option>
+                                <% 
+                                    const uniqueGovs = [...new Set(shippingRates.map(r => r.governorate))];
+                                    uniqueGovs.forEach(gov => {
+                                %>
+                                    <option value="<%= gov %>"><%= gov %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <!-- المركز -->
+                        <div>
+                            <label for="center" class="input-label"><%= t.cart.center %></label>
+                            <select id="center" name="center" class="input-field text-sm" required disabled>
+                                <option value="">-- <%= lang === 'ar' ? 'اختر المركز أولاً' : 'Select Center first' %> --</option>
+                            </select>
+                        </div>
+
+                        <!-- العنوان بالتفصيل -->
+                        <div>
+                            <label for="shipping_address" class="input-label"><%= t.cart.addressDetails %></label>
+                            <input type="text" id="shipping_address" name="shipping_address" class="input-field text-sm" placeholder="<%= lang === 'ar' ? 'اسم الشارع، رقم العمارة، الدور، علامة مميزة...' : 'Street, building, floor, landmark...' %>" required minlength="5">
+                        </div>
+
+                        <!-- رقم الهاتف -->
+                        <div>
+                            <label for="phone" class="input-label"><%= t.cart.phone %></label>
+                            <input type="tel" id="phone" name="phone" value="<%= user && user.phone ? user.phone : '' %>" class="input-field text-sm" placeholder="01xxxxxxxxx" dir="ltr" required minlength="8" maxlength="20">
+                        </div>
+
+                        <!-- طريقة الدفع -->
+                        <div>
+                            <label class="input-label"><%= t.cart.paymentMethod %></label>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-2.5 bg-black/40 border border-white/10 rounded-lg p-3 cursor-pointer hover:border-brand-primary/40 transition">
+                                    <input type="radio" name="payment_method" value="cod" checked class="accent-brand-primary w-4 h-4">
+                                    <i class="fa-solid fa-money-bill-wave text-brand-primary"></i>
+                                    <span class="text-sm font-semibold text-white"><%= t.cart.cod %></span>
+                                </label>
+                                <label class="flex items-center gap-2.5 bg-black/40 border border-white/10 rounded-lg p-3 cursor-pointer hover:border-brand-primary/40 transition">
+                                    <input type="radio" name="payment_method" value="online" class="accent-brand-primary w-4 h-4">
+                                    <i class="fa-solid fa-mobile-screen text-brand-primary"></i>
+                                    <span class="text-sm font-semibold text-white"><%= t.cart.online %></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- تفاصيل الدفع الإلكتروني -->
+                        <div id="online-payment-box" class="hidden bg-brand-primary/5 border border-dashed border-brand-primary/40 rounded-lg p-4 space-y-3">
+                            <p class="text-xs text-brand-metal">
+                                <%= lang === 'ar' ? 'يرجى تحويل إجمالي الطلب إلى الرقم التالي ثم إرفاق صورة التحويل:' : 'Please transfer the total amount to the following number and attach proof:' %>
+                            </p>
+                            <div class="bg-brand-dark border border-brand-primary/30 rounded-lg p-2.5 text-center font-mono font-bold text-brand-primary text-lg" dir="ltr">
+                                <%= settings.payment_number || '01109548290' %>
+                            </div>
+                            <button type="button" id="btn-copy-payment" data-number="<%= settings.payment_number || '01109548290' %>" class="btn-secondary w-full py-1.5 text-xs">
+                                <i class="fa-regular fa-copy"></i>
+                                <span><%= lang === 'ar' ? 'نسخ رقم التحويل' : 'Copy Number' %></span>
+                            </button>
+
+                            <div class="pt-2">
+                                <label for="payment_proof" class="input-label text-brand-warning"><%= t.cart.paymentProof %></label>
+                                <input type="file" id="payment_proof" name="payment_proof" accept="image/jpeg,image/png,image/webp" class="input-field text-xs bg-transparent border-dashed border-brand-warning/50">
+                            </div>
+                        </div>
+
+                        <!-- زر تأكيد الطلب -->
+                        <button type="submit" class="btn-primary w-full py-3.5 text-base">
+                            <i class="fa-solid fa-circle-check"></i>
+                            <span><%= t.cart.confirmOrder %></span>
+                        </button>
+
+                        <% if (!user) { %>
+                            <p class="text-xs text-brand-warning text-center">
+                                <i class="fa-solid fa-circle-info ml-1"></i>
+                                <%= lang === 'ar' ? 'سيتم توجيهك لتسجيل الدخول قبل تأكيد الطلب.' : 'You will be redirected to login before confirming.' %>
+                            </p>
+                        <% } %>
+                    </form>
+                </div>
+
+            </aside>
+        </div>
+    <% } %>
+
+</div>
+
+<!-- ============================================ -->
+<!-- سكريبت نقي بدون أي وسوم EJS -->
+<!-- ============================================ -->
+<script>
+    (function () {
+        const configEl = document.getElementById('cart-config');
+        if (!configEl) return;
+
+        let shippingRates = [];
+        try {
+            shippingRates = JSON.parse(configEl.dataset.shipping || '[]');
+        } catch (e) {
+            shippingRates = [];
+        }
+
+        const lang = configEl.dataset.lang || 'ar';
+        const currency = configEl.dataset.currency || 'EGP';
+        const selectCenterText = configEl.dataset.selectCenter || 'Select Center';
+        const copiedMsg = configEl.dataset.copiedMsg || 'Copied!';
+
+        const subtotalEl = document.getElementById('summary-subtotal');
+        const discountEl = document.getElementById('summary-discount');
+        const subtotalValue = subtotalEl ? Number(subtotalEl.dataset.subtotal || 0) : 0;
+        const discountValue = discountEl ? Number(discountEl.dataset.discount || 0) : 0;
+
+        const govSelect = document.getElementById('governorate');
+        const centerSelect = document.getElementById('center');
+        const shippingEl = document.getElementById('summary-shipping');
+        const totalEl = document.getElementById('summary-total');
+        const savedAddrSelect = document.getElementById('saved-address-select');
+
+        function updateSummary(shippingCost) {
+            const grandTotal = Math.max(0, subtotalValue - discountValue + shippingCost);
+            if (shippingEl) shippingEl.textContent = shippingCost.toFixed(2) + ' ' + currency;
+            if (totalEl) totalEl.textContent = grandTotal.toFixed(2) + ' ' + currency;
+        }
+
+        function populateCenters(selectedGov, preselectedCenter) {
+            if (!centerSelect) return;
+            centerSelect.innerHTML = '<option value="">-- ' + selectCenterText + ' --</option>';
+
+            if (!selectedGov) {
+                centerSelect.disabled = true;
+                updateSummary(0);
+                return;
+            }
+
+            const filtered = shippingRates.filter(function (r) {
+                return r.governorate === selectedGov;
+            });
+
+            centerSelect.disabled = false;
+
+            filtered.forEach(function (r) {
+                const opt = document.createElement('option');
+                opt.value = r.center;
+                opt.textContent = r.center + ' (' + Number(r.cost).toFixed(2) + ' ' + currency + ')';
+                opt.dataset.cost = r.cost;
+                if (preselectedCenter && r.center === preselectedCenter) {
+                    opt.selected = true;
+                }
+                centerSelect.appendChild(opt);
+            });
+
+            if (preselectedCenter) {
+                centerSelect.dispatchEvent(new Event('change'));
+            } else {
+                updateSummary(0);
+            }
+        }
+
+        if (govSelect) {
+            govSelect.addEventListener('change', function (e) {
+                populateCenters(e.target.value);
+            });
+        }
+
+        if (centerSelect) {
+            centerSelect.addEventListener('change', function (e) {
+                const opt = e.target.options[e.target.selectedIndex];
+                const cost = opt && opt.dataset.cost ? Number(opt.dataset.cost) : 0;
+                updateSummary(cost);
+            });
+        }
+
+        if (savedAddrSelect) {
+            savedAddrSelect.addEventListener('change', function (e) {
+                const opt = e.target.options[e.target.selectedIndex];
+                if (!opt || !opt.value) return;
+
+                const gov = opt.dataset.gov;
+                const center = opt.dataset.center;
+                const details = opt.dataset.details;
+                const phone = opt.dataset.phone;
+
+                if (govSelect) govSelect.value = gov;
+                populateCenters(gov, center);
+
+                const addrInput = document.getElementById('shipping_address');
+                const phoneInput = document.getElementById('phone');
+                if (addrInput) addrInput.value = details || '';
+                if (phoneInput) phoneInput.value = phone || '';
+            });
+        }
+
+        const onlineBox = document.getElementById('online-payment-box');
+        const proofInput = document.getElementById('payment_proof');
+
+        document.querySelectorAll('input[name="payment_method"]').forEach(function (radio) {
+            radio.addEventListener('change', function (e) {
+                if (e.target.value === 'online') {
+                    if (onlineBox) onlineBox.classList.remove('hidden');
+                    if (proofInput) proofInput.required = true;
+                } else {
+                    if (onlineBox) onlineBox.classList.add('hidden');
+                    if (proofInput) {
+                        proofInput.required = false;
+                        proofInput.value = '';
+                    }
+                }
+            });
+        });
+
+        const copyBtn = document.getElementById('btn-copy-payment');
+        if (copyBtn) {
+            copyBtn.addEventListener('click', function () {
+                const num = copyBtn.dataset.number || '';
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(num).then(function () {
+                        alert(copiedMsg);
+                    });
+                }
+            });
+        }
+    })();
+</script>
+
+<%- include('layouts/footer') %>

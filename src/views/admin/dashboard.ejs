@@ -1,0 +1,37 @@
+<%- include('../layouts/header') %>
+<%
+const isAr=lang==='ar',r=user?user.role:'',full=r==='admin'||r==='manager',ord=r==='orders',getSB=s=>s==='delivered'?'badge-success':s==='shipped'?'badge-primary':s==='cancelled'?'badge-danger':'badge-warning',getSL=s=>lang==='en'?({pending:'Pending',shipped:'Shipped',delivered:'Delivered',cancelled:'Cancelled'}[s]||s):(t.orders[s]||s);
+%>
+<div class="max-w-7xl mx-auto px-4 py-8">
+<%- include('../partials/adminNav') %>
+<div class="flex items-center justify-between mb-6"><h1 class="text-2xl font-black text-white flex items-center gap-2.5"><i class="fa-solid fa-chart-pie text-brand-primary"></i><span><%= full?t.admin.dashboard:(isAr?'الإحصائيات المالية والطلبات':'Sales & Finance Dashboard') %></span></h1><span class="text-xs text-brand-muted"><%= isAr?'مرحباً':'Welcome' %>، <strong class="text-white"><%= user.name %></strong></span></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 mb-8">
+<div class="stat-card border-brand-primary/30"><div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-brand-primary/10 border border-brand-primary/30 flex items-center justify-center text-brand-primary text-xl"><i class="fa-solid fa-sack-dollar"></i></div><h3 class="text-xs text-brand-muted mb-1"><%= isAr?'إجمالي المبيعات':'Total Sales' %></h3><p class="text-2xl font-black text-brand-primary"><%= stats.totalSales.toFixed(2) %> <%= t.currency %></p></div>
+<div class="stat-card border-brand-danger/30"><div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-brand-danger/10 border border-brand-danger/30 flex items-center justify-center text-brand-danger text-xl"><i class="fa-solid fa-coins"></i></div><h3 class="text-xs text-brand-muted mb-1"><%= isAr?'إجمالي التكاليف':'Total Costs' %></h3><p class="text-2xl font-black text-brand-danger"><%= stats.totalCost.toFixed(2) %> <%= t.currency %></p></div>
+<div class="stat-card border-emerald-500/30"><div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl"><i class="fa-solid fa-chart-line"></i></div><h3 class="text-xs text-brand-muted mb-1"><%= isAr?'صافي الربح':'Net Profit' %></h3><p class="text-2xl font-black text-emerald-400"><%= stats.netProfit.toFixed(2) %> <%= t.currency %></p></div>
+<div class="stat-card border-amber-500/30"><div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-brand-warning text-xl"><i class="fa-solid fa-cart-shopping"></i></div><h3 class="text-xs text-brand-muted mb-1"><%= isAr?'عدد الطلبات':'Total Orders' %></h3><p class="text-2xl font-black text-brand-warning"><%= stats.ordersCount %></p></div>
+<% if(full){ %>
+<div class="stat-card border-purple-500/30"><div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 text-xl"><i class="fa-solid fa-users"></i></div><h3 class="text-xs text-brand-muted mb-1"><%= isAr?'العملاء':'Customers' %></h3><p class="text-2xl font-black text-purple-400"><%= stats.usersCount %></p></div>
+<div class="stat-card border-brand-primary/30"><div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-brand-primary/10 border border-brand-primary/30 flex items-center justify-center text-brand-primary text-xl"><i class="fa-solid fa-box-open"></i></div><h3 class="text-xs text-brand-muted mb-1"><%= isAr?'المنتجات النشطة':'Active Products' %></h3><p class="text-2xl font-black text-brand-primary"><%= stats.productsCount %></p></div>
+<% } %>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<div class="lg:col-span-8 glass-card p-5 overflow-hidden">
+<div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10"><h2 class="text-base font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-brand-primary"></i><span><%= isAr?'أحدث الطلبات':'Recent Orders' %></span></h2><a href="/admin/orders" class="text-xs font-bold text-brand-primary hover:underline"><%= isAr?'عرض الكل':'View All' %></a></div>
+<% if(!recentOrders||recentOrders.length===0){ %><p class="text-sm text-brand-muted text-center py-6"><%= isAr?'لا توجد طلبات بعد.':'No orders yet.' %></p><% }else{ %>
+<div class="overflow-x-auto"><table class="w-full text-sm text-start"><thead><tr class="text-xs text-brand-muted border-b border-white/10"><th class="py-2 text-start"><%= t.orders.orderNumber %></th><th class="py-2 text-start"><%= t.orders.customer %></th><th class="py-2 text-start"><%= t.orders.total %></th><th class="py-2 text-start"><%= t.orders.status %></th><th class="py-2 text-end"><%= t.orders.actions %></th></tr></thead><tbody>
+<% recentOrders.forEach(o=>{ %><tr class="border-b border-white/5 last:border-0"><td class="py-2.5 font-bold text-brand-primary">#<%= o.id %></td><td class="py-2.5 text-white"><%= o.customer_name||'-' %></td><td class="py-2.5 font-bold text-brand-metal"><%= o.total_amount.toFixed(2) %> <%= t.currency %></td><td class="py-2.5"><span class="badge <%= getSB(o.status) %>"><%= getSL(o.status) %></span></td><td class="py-2.5 text-end"><a href="/my-orders/<%= o.id %>/invoice" target="_blank" class="btn-secondary !py-1 !px-3 text-xs"><i class="fa-solid fa-print"></i></a></td></tr><% }) %>
+</tbody></table></div>
+<% } %>
+</div>
+<% if(full){ %>
+<div class="lg:col-span-4 glass-card p-5">
+<div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10"><h2 class="text-base font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-brand-warning"></i><span><%= isAr?'مخزون منخفض':'Low Stock' %></span></h2></div>
+<% if(!lowStockProducts||lowStockProducts.length===0){ %><p class="text-sm text-brand-success text-center py-6"><i class="fa-solid fa-circle-check ml-1"></i> <%= isAr?'المخزون بحالة جيدة.':'Stock healthy.' %></p><% }else{ %>
+<div class="space-y-2.5"><% lowStockProducts.forEach(p=>{ %><div class="flex items-center justify-between bg-black/30 border border-white/5 rounded-lg p-3"><div class="truncate ml-2"><p class="text-sm font-bold text-white truncate"><%= lang==='en'?(p.name_en||p.name_ar):p.name_ar %></p><span class="text-xs text-brand-muted"><%= p.base_price %> <%= t.currency %></span></div><span class="badge <%= p.stock_quantity===0?'badge-danger':'badge-warning' %> shrink-0"><%= p.stock_quantity %></span></div><% }) %></div>
+<% } %>
+</div>
+<% } %>
+</div>
+</div>
+<%- include('../layouts/footer') %>

@@ -1,0 +1,99 @@
+<%- include('layouts/header') %>
+
+<%
+    const isAr = lang === 'ar';
+    const getRetBadge = (s) => {
+        if (s === 'approved') return 'badge-primary';
+        if (s === 'rejected') return 'badge-danger';
+        if (s === 'completed') return 'badge-success';
+        return 'badge-warning';
+    };
+%>
+
+<div class="max-w-5xl mx-auto px-4 py-8">
+
+    <h1 class="text-2xl sm:text-3xl font-black text-white mb-6 border-b border-brand-primary/20 pb-4 flex items-center gap-2.5">
+        <i class="fa-solid fa-rotate-left text-brand-primary"></i>
+        <span><%= t.nav.returns %></span>
+    </h1>
+
+    <!-- تقديم طلب استرجاع -->
+    <div class="glass-card p-6 mb-8 border border-brand-primary/30">
+        <h2 class="text-lg font-extrabold text-white mb-4 pb-2 border-b border-white/10">
+            <i class="fa-solid fa-plus-circle text-brand-primary ml-1.5"></i>
+            <%= isAr ? 'تقديم طلب استرجاع جديد' : 'Submit New Return Request' %>
+        </h2>
+
+        <% if (!eligibleOrders || eligibleOrders.length === 0) { %>
+            <p class="text-sm text-brand-muted">
+                <%= isAr ? 'لا توجد طلبات مستلمة مؤهلة للاسترجاع حالياً.' : 'No delivered orders eligible for return right now.' %>
+            </p>
+        <% } else { %>
+            <form action="/returns" method="POST" class="space-y-4">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+                <div>
+                    <label class="input-label"><%= isAr ? 'اختر الطلب المستلم *' : 'Select Delivered Order *' %></label>
+                    <select name="order_id" class="input-field text-sm" required>
+                        <option value="">-- <%= isAr ? 'اختر الطلب' : 'Select Order' %> --</option>
+                        <% eligibleOrders.forEach(o => { %>
+                            <option value="<%= o.id %>">
+                                #<%= o.id %> (<%= o.total_amount.toFixed(2) %> <%= t.currency %>)
+                            </option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="input-label"><%= isAr ? 'سبب الاسترجاع *' : 'Return Reason *' %></label>
+                    <textarea name="reason" rows="3" class="input-field text-sm" required minlength="5" placeholder="<%= isAr ? 'اشرح سبب الإرجاع أو الاستبدال...' : 'Explain the return or exchange reason...' %>"></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary px-8 py-2.5 text-sm">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span><%= isAr ? 'إرسال طلب الاسترجاع' : 'Submit Return Request' %></span>
+                </button>
+            </form>
+        <% } %>
+    </div>
+
+    <!-- سجل طلبات الاسترجاع -->
+    <div class="glass-card p-5 overflow-hidden">
+        <h2 class="text-lg font-extrabold text-white mb-4 pb-2 border-b border-white/10">
+            <i class="fa-solid fa-list text-brand-primary ml-1.5"></i>
+            <%= isAr ? 'طلبات الاسترجاع الخاصة بي' : 'My Return Requests' %>
+        </h2>
+
+        <% if (!returns || returns.length === 0) { %>
+            <p class="text-sm text-brand-muted text-center py-6"><%= isAr ? 'لا توجد طلبات استرجاع سابقة.' : 'No previous return requests.' %></p>
+        <% } else { %>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-start">
+                    <thead>
+                        <tr class="text-xs text-brand-muted border-b border-white/10 bg-black/30">
+                            <th class="p-3 text-start"><%= t.orders.orderNumber %></th>
+                            <th class="p-3 text-start"><%= t.orders.total %></th>
+                            <th class="p-3 text-start"><%= isAr ? 'السبب' : 'Reason' %></th>
+                            <th class="p-3 text-center"><%= t.orders.status %></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% returns.forEach(r => { %>
+                            <tr class="border-b border-white/5">
+                                <td class="p-3 font-bold text-brand-primary">#<%= r.order_id %></td>
+                                <td class="p-3 text-brand-metal"><%= r.total_amount.toFixed(2) %> <%= t.currency %></td>
+                                <td class="p-3 text-brand-muted"><%= r.reason %></td>
+                                <td class="p-3 text-center">
+                                    <span class="badge <%= getRetBadge(r.status) %>"><%= r.status %></span>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+    </div>
+
+</div>
+
+<%- include('layouts/footer') %>

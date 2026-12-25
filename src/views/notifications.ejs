@@ -1,0 +1,33 @@
+<%- include('layouts/header') %>
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <h1 class="text-2xl font-black text-white mb-6 border-b border-brand-primary/20 pb-4 flex items-center gap-2.5">
+        <i class="fa-solid fa-bell text-brand-primary"></i>
+        <span><%= t.nav.notifications %></span>
+    </h1>
+
+    <% if (!notifications || notifications.length === 0) { %>
+        <div class="glass-card p-12 text-center">
+            <i class="fa-regular fa-bell-slash text-5xl text-brand-primary/30 mb-4 block"></i>
+            <p class="text-brand-muted text-sm"><%= lang === 'ar' ? 'لا توجد إشعارات حالياً.' : 'No notifications right now.' %></p>
+        </div>
+    <% } else { %>
+        <div class="space-y-3">
+            <% notifications.forEach(n => { %>
+                <div class="glass-card p-4 flex items-start gap-3 <%= n.is_read ? 'opacity-80' : 'border-brand-primary/60' %>">
+                    <div class="w-10 h-10 rounded-full bg-brand-primary/15 text-brand-primary flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm text-white font-semibold"><%= n.message %></p>
+                        <span class="text-xs text-brand-muted block mt-1">
+                            <%= new Date(n.created_at).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US') %>
+                        </span>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+</div>
+
+<%- include('layouts/footer') %>

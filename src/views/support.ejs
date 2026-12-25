@@ -1,0 +1,348 @@
+<%- include('layouts/header') %>
+
+<%
+    const isAr = lang === 'ar';
+%>
+
+<div id="support-app"
+     data-csrf="<%= csrfToken %>"
+     data-lang="<%= lang %>"
+     data-user-name="<%= user ? user.name : '' %>"
+     class="max-w-5xl mx-auto px-4 py-8">
+
+    <div class="flex items-center justify-between mb-5 border-b border-brand-primary/20 pb-4">
+        <div>
+            <h1 class="text-2xl font-black text-white flex items-center gap-2">
+                <i class="fa-solid fa-headset text-brand-primary"></i>
+                <span><%= t.nav.support %></span>
+            </h1>
+            <p class="text-xs text-brand-muted mt-1">
+                <%= isAr ? 'شات مباشر مع إدارة AliTech Electronics — رسائل، إيموجي، صور، ملفات، تعديل وحذف.' : 'Live chat with AliTech Electronics — text, emojis, images, files, edit & delete.' %>
+            </p>
+        </div>
+        <span class="badge badge-success"><i class="fa-solid fa-circle text-[8px] ml-1"></i> <%= isAr ? 'متصل' : 'Online' %></span>
+    </div>
+
+    <div class="glass-card flex flex-col h-[72vh] overflow-hidden relative">
+        <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-black/30">
+            <% if (!messages || messages.length === 0) { %>
+                <p id="empty-support-msg" class="text-center text-brand-muted text-sm mt-10">
+                    <%= isAr ? 'ابدأ المحادثة الآن، فريق AliTech في خدمتك.' : 'Start the conversation, AliTech team is here.' %>
+                </p>
+            <% } else { %>
+                <% messages.forEach(m => { %>
+                    <%
+                        const isUserMsg = m.sender_role === 'user';
+                        const hasImage = m.file_type ? m.file_type.startsWith('image/') : /\.(jpg|jpeg|png|gif|webp)$/i.test(m.image_url || '');
+                    %>
+                    <div class="msg-row flex <%= isUserMsg ? 'justify-end' : 'justify-start' %>" data-id="<%= m.id %>">
+                        <div class="msg-bubble max-w-[82%] rounded-2xl px-4 py-2.5 text-sm relative group <%= isUserMsg ? 'bg-brand-primary text-black font-semibold' : 'bg-brand-card border border-brand-primary/30 text-white' %>"
+                             data-id="<%= m.id %>"
+                             data-role="<%= m.sender_role %>"
+                             data-text="<%= m.message_text || '' %>"
+                             data-file-url="<%= m.image_url || '' %>"
+                             data-file-name="<%= m.file_name || '' %>"
+                             data-file-type="<%= m.file_type || '' %>">
+                            <% if (m.message_text) { %>
+                                <p class="whitespace-pre-wrap leading-relaxed"><%= m.message_text %></p>
+                            <% } %>
+                            <% if (m.image_url) { %>
+                                <% if (hasImage) { %>
+                                    <a href="<%= m.image_url %>" target="_blank" rel="noopener noreferrer" class="block mt-2">
+                                        <img src="<%= m.image_url %>" alt="attachment" class="max-h-52 rounded-lg border border-white/20">
+                                    </a>
+                                <% } else { %>
+                                    <a href="<%= m.image_url %>" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 mt-2 bg-black/20 px-3 py-1.5 rounded-lg text-xs underline">
+                                        <i class="fa-solid fa-paperclip"></i>
+                                        <span><%= m.file_name || (isAr ? 'ملف مرفق' : 'Attachment') %></span>
+                                    </a>
+                                <% } %>
+                            <% } %>
+                            <div class="flex items-center justify-between gap-3 mt-1 opacity-80">
+                                <span class="text-[10px]"><%= new Date(m.created_at).toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit' }) %></span>
+                                <% if (m.is_edited) { %>
+                                    <span class="text-[10px] italic"><%= isAr ? '(معدلة)' : '(edited)' %></span>
+                                <% } %>
+                                <% if (isUserMsg) { %>
+                                    <span class="inline-flex items-center gap-1">
+                                        <button type="button" class="msg-edit-btn text-[11px] hover:scale-110 transition" title="<%= isAr ? 'تعديل' : 'Edit' %>">✏️</button>
+                                        <button type="button" class="msg-del-btn text-[11px] hover:scale-110 transition" title="<%= isAr ? 'حذف' : 'Delete' %>">🗑️</button>
+                                    </span>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+
+        <!-- منطقة الإدخال -->
+        <div class="p-3 border-t border-white/10 bg-brand-card/95 relative">
+            <div id="selected-file-name" class="text-xs text-brand-warning mb-2 hidden"></div>
+
+            <form id="support-form" class="flex flex-wrap items-center gap-2" enctype="multipart/form-data">
+                <input type="file" id="support-file" name="attachment" class="hidden" accept="image/*,.pdf,.zip,.rar,.txt,.doc,.docx,.xls,.xlsx">
+                <button type="button" id="btn-attach" class="btn-secondary !py-2.5 !px-3 text-sm" title="<%= isAr ? 'إرفاق ملف/صورة' : 'Attach file' %>">
+                    <i class="fa-solid fa-paperclip"></i>
+                </button>
+                <button type="button" id="btn-emoji" class="btn-secondary !py-2.5 !px-3 text-sm" title="<%= isAr ? 'إيموجي' : 'Emoji' %>">
+                    <i class="fa-regular fa-face-smile"></i>
+                </button>
+                <input type="text" id="support-text" name="message_text" class="input-field flex-1 text-sm" placeholder="<%= isAr ? 'اكتب رسالتك...' : 'Type your message...' %>" autocomplete="off">
+                <button type="submit" class="btn-primary !py-2.5 !px-5 text-sm">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span><%= isAr ? 'إرسال' : 'Send' %></span>
+                </button>
+            </form>
+
+            <div id="emoji-picker-wrap" class="hidden absolute bottom-16 left-4 z-50">
+                <emoji-picker id="emoji-picker"></emoji-picker>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js"></script>
+<script>
+    (function () {
+        const app = document.getElementById('support-app');
+        const csrf = app.dataset.csrf;
+        const lang = app.dataset.lang;
+        const isAr = lang === 'ar';
+        const chatBox = document.getElementById('chat-messages');
+        const form = document.getElementById('support-form');
+        const textInput = document.getElementById('support-text');
+        const fileInput = document.getElementById('support-file');
+        const attachBtn = document.getElementById('btn-attach');
+        const emojiBtn = document.getElementById('btn-emoji');
+        const emojiWrap = document.getElementById('emoji-picker-wrap');
+        const emojiPicker = document.getElementById('emoji-picker');
+        const selectedFileName = document.getElementById('selected-file-name');
+
+        let lastSnapshot = '';
+
+        function buildMessageEl(m) {
+            const isUser = m.sender_role === 'user';
+            const hasImage = m.file_type ? String(m.file_type).startsWith('image/') : /\.(jpg|jpeg|png|gif|webp)$/i.test(m.image_url || '');
+
+            const row = document.createElement('div');
+            row.className = 'msg-row flex ' + (isUser ? 'justify-end' : 'justify-start');
+            row.dataset.id = m.id;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'msg-bubble max-w-[82%] rounded-2xl px-4 py-2.5 text-sm relative group ' +
+                (isUser ? 'bg-brand-primary text-black font-semibold' : 'bg-brand-card border border-brand-primary/30 text-white');
+            bubble.dataset.id = m.id;
+            bubble.dataset.role = m.sender_role;
+            bubble.dataset.text = m.message_text || '';
+            bubble.dataset.fileUrl = m.image_url || '';
+            bubble.dataset.fileName = m.file_name || '';
+            bubble.dataset.fileType = m.file_type || '';
+
+            if (m.message_text) {
+                const p = document.createElement('p');
+                p.className = 'whitespace-pre-wrap leading-relaxed';
+                p.textContent = m.message_text;
+                bubble.appendChild(p);
+            }
+
+            if (m.image_url) {
+                if (hasImage) {
+                    const a = document.createElement('a');
+                    a.href = m.image_url;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    a.className = 'block mt-2';
+                    const img = document.createElement('img');
+                    img.src = m.image_url;
+                    img.alt = 'attachment';
+                    img.className = 'max-h-52 rounded-lg border border-white/20';
+                    a.appendChild(img);
+                    bubble.appendChild(a);
+                } else {
+                    const a = document.createElement('a');
+                    a.href = m.image_url;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    a.className = 'inline-flex items-center gap-2 mt-2 bg-black/20 px-3 py-1.5 rounded-lg text-xs underline';
+                    a.textContent = '📎 ' + (m.file_name || (isAr ? 'ملف مرفق' : 'Attachment'));
+                    bubble.appendChild(a);
+                }
+            }
+
+            const meta = document.createElement('div');
+            meta.className = 'flex items-center justify-between gap-3 mt-1 opacity-80';
+
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'text-[10px]';
+            const d = new Date(m.created_at);
+            timeSpan.textContent = d.toLocaleTimeString(isAr ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+            meta.appendChild(timeSpan);
+
+            if (m.is_edited) {
+                const editedSpan = document.createElement('span');
+                editedSpan.className = 'text-[10px] italic';
+                editedSpan.textContent = isAr ? '(معدلة)' : '(edited)';
+                meta.appendChild(editedSpan);
+            }
+
+            if (isUser) {
+                const actions = document.createElement('span');
+                actions.className = 'inline-flex items-center gap-1';
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'msg-edit-btn text-[11px] hover:scale-110 transition';
+                editBtn.title = isAr ? 'تعديل' : 'Edit';
+                editBtn.textContent = '✏️';
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'msg-del-btn text-[11px] hover:scale-110 transition';
+                delBtn.title = isAr ? 'حذف' : 'Delete';
+                delBtn.textContent = '🗑️';
+
+                actions.appendChild(editBtn);
+                actions.appendChild(delBtn);
+                meta.appendChild(actions);
+            }
+
+            bubble.appendChild(meta);
+            row.appendChild(bubble);
+            return row;
+        }
+
+        function renderMessages(msgs) {
+            const wasAtBottom = chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight < 80;
+            chatBox.innerHTML = '';
+            if (!msgs || msgs.length === 0) {
+                const p = document.createElement('p');
+                p.className = 'text-center text-brand-muted text-sm mt-10';
+                p.textContent = isAr ? 'ابدأ المحادثة الآن، فريق AliTech في خدمتك.' : 'Start the conversation, AliTech team is here.';
+                chatBox.appendChild(p);
+                return;
+            }
+            msgs.forEach(function (m) {
+                chatBox.appendChild(buildMessageEl(m));
+            });
+            if (wasAtBottom) chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function loadMessages(forceScroll) {
+            try {
+                const res = await fetch('/support/messages-json', { headers: { 'Accept': 'application/json' } });
+                const data = await res.json();
+                if (!data || !data.ok) return;
+                const snapshot = JSON.stringify(data.messages || []);
+                if (forceScroll || snapshot !== lastSnapshot) {
+                    lastSnapshot = snapshot;
+                    renderMessages(data.messages || []);
+                    if (forceScroll) chatBox.scrollTop = chatBox.scrollHeight;
+                }
+            } catch (_) {}
+        }
+
+        // إرسال رسالة
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const text = textInput.value.trim();
+            const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+            if (!text && !file) return;
+
+            const fd = new FormData();
+            if (text) fd.append('message_text', text);
+            if (file) fd.append('attachment', file);
+
+            try {
+                const res = await fetch('/support/messages?_csrf=' + encodeURIComponent(csrf), {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json' },
+                    body: fd
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    textInput.value = '';
+                    fileInput.value = '';
+                    selectedFileName.classList.add('hidden');
+                    selectedFileName.textContent = '';
+                    await loadMessages(true);
+                } else {
+                    alert(data.message || 'Error');
+                }
+            } catch (_) {
+                alert(isAr ? 'خطأ في الاتصال' : 'Connection error');
+            }
+        });
+
+        // إرفاق ملف
+        attachBtn.addEventListener('click', function () { fileInput.click(); });
+        fileInput.addEventListener('change', function () {
+            if (fileInput.files && fileInput.files[0]) {
+                selectedFileName.textContent = '📎 ' + fileInput.files[0].name;
+                selectedFileName.classList.remove('hidden');
+            } else {
+                selectedFileName.classList.add('hidden');
+            }
+        });
+
+        // إيموجي
+        emojiBtn.addEventListener('click', function () {
+            emojiWrap.classList.toggle('hidden');
+        });
+        if (emojiPicker) {
+            emojiPicker.addEventListener('emoji-click', function (event) {
+                textInput.value += event.detail.unicode;
+                textInput.focus();
+            });
+        }
+
+        // تعديل/حذف الرسائل (event delegation)
+        chatBox.addEventListener('click', async function (e) {
+            const editBtn = e.target.closest('.msg-edit-btn');
+            const delBtn = e.target.closest('.msg-del-btn');
+            if (!editBtn && !delBtn) return;
+
+            const bubble = e.target.closest('.msg-bubble');
+            if (!bubble) return;
+            const msgId = bubble.dataset.id;
+            const oldText = bubble.dataset.text || '';
+
+            if (editBtn) {
+                const newText = prompt(isAr ? 'تعديل الرسالة:' : 'Edit message:', oldText);
+                if (!newText || newText.trim() === oldText.trim()) return;
+                try {
+                    const res = await fetch('/support/messages/' + msgId, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'x-csrf-token': csrf
+                        },
+                        body: JSON.stringify({ message_text: newText.trim() })
+                    });
+                    const data = await res.json();
+                    if (data.ok) await loadMessages(false);
+                } catch (_) {}
+            }
+
+            if (delBtn) {
+                const ok = confirm(isAr ? 'هل تريد حذف هذه الرسالة؟' : 'Delete this message?');
+                if (!ok) return;
+                try {
+                    const res = await fetch('/support/messages/' + msgId, {
+                        method: 'DELETE',
+                        headers: { 'Accept': 'application/json', 'x-csrf-token': csrf }
+                    });
+                    const data = await res.json();
+                    if (data.ok) await loadMessages(false);
+                } catch (_) {}
+            }
+        });
+
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+        loadMessages(true);
+        setInterval(function () { loadMessages(false); }, 3000);
+    })();
+</script>
+
+<%- include('layouts/footer') %>

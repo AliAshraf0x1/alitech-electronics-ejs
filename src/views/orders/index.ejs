@@ -1,0 +1,201 @@
+
+<%- include('../layouts/header') %>
+
+<%
+    // دالة مساعدة لاختيار كلاسات شارة الحالة
+    const getStatusBadgeClass = (status) => {
+        if (status === 'delivered') return 'badge-success';
+        if (status === 'shipped') return 'badge-primary';
+        if (status === 'cancelled') return 'badge-danger';
+        return 'badge-warning'; // pending
+    };
+
+    const getStatusLabel = (status) => {
+        if (lang === 'en') {
+            const enMap = {
+                pending: 'Pending',
+                shipped: 'Shipped',
+                delivered: 'Delivered',
+                cancelled: 'Cancelled',
+            };
+            return enMap[status] || status;
+        }
+        return t.orders[status] || status;
+    };
+%>
+
+<div class="max-w-6xl mx-auto px-4 py-8">
+
+    <!-- رأس الصفحة -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6 border-b border-brand-primary/20 pb-4">
+        <h1 class="text-2xl sm:text-3xl font-black text-white flex items-center gap-2.5">
+            <i class="fa-solid fa-clipboard-list text-brand-primary"></i>
+            <span><%= t.nav.myOrders %></span>
+        </h1>
+        <a href="/products" class="btn-secondary py-2 px-4 text-sm">
+            <i class="fa-solid fa-box-open"></i>
+            <span><%= t.products.allProducts %></span>
+        </a>
+    </div>
+
+    <% if (!orders || orders.length === 0) { %>
+        <!-- حالة عدم وجود طلبات -->
+        <div class="glass-card p-12 text-center max-w-xl mx-auto">
+            <i class="fa-solid fa-box-open text-6xl text-brand-primary/30 mb-5 block"></i>
+            <h2 class="text-xl font-extrabold text-white mb-2">
+                <%= lang === 'ar' ? 'لا توجد طلبات حتى الآن' : 'No orders yet' %>
+            </h2>
+            <p class="text-sm text-brand-muted mb-6">
+                <%= lang === 'ar' ? 'ابدأ بتصفح قطع الإلكترونيات وأضف ما تحتاجه لمشاريعك.' : 'Start browsing electronics and add what you need for your projects.' %>
+            </p>
+            <a href="/products" class="btn-primary px-8 py-3">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span><%= t.cart.goStore %></span>
+            </a>
+        </div>
+    <% } else { %>
+        <!-- قائمة الطلبات -->
+        <div class="space-y-6">
+            <% orders.forEach(order => { %>
+                <div class="glass-card overflow-hidden border border-brand-primary/20">
+                    
+                    <!-- شريط علوي للطلب -->
+                    <div class="bg-black/40 px-5 py-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="text-base font-extrabold text-white">
+                                <%= t.orders.orderNumber %> <span class="text-brand-primary">#<%= order.id %></span>
+                            </span>
+                            <span class="badge <%= getStatusBadgeClass(order.status) %>">
+                                <%= getStatusLabel(order.status) %>
+                            </span>
+                            <span class="text-xs text-brand-muted">
+                                <i class="fa-regular fa-calendar ml-1"></i>
+                                <%= new Date(order.created_at).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US') %>
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-2 text-sm">
+                            <span class="text-brand-muted"><%= t.orders.total %>:</span>
+                            <span class="text-lg font-black text-brand-primary"><%= order.total_amount.toFixed(2) %> <%= t.currency %></span>
+                        </div>
+                    </div>
+
+                    <!-- جسم الطلب -->
+                    <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        
+                        <!-- جدول المنتجات -->
+                        <div class="lg:col-span-8 overflow-x-auto">
+                            <table class="w-full text-sm text-start border-collapse">
+                                <thead>
+                                    <tr class="border-b border-white/10 text-brand-muted text-xs">
+                                        <th class="py-2 text-start"><%= t.invoice.product %></th>
+                                        <th class="py-2 text-center"><%= t.invoice.qty %></th>
+                                        <th class="py-2 text-center"><%= t.invoice.price %></th>
+                                        <th class="py-2 text-end"><%= t.invoice.total %></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% order.items.forEach(item => { %>
+                                        <%
+                                            const itemName = lang === 'en'
+                                                ? (item.product_name_en || item.product_name_ar)
+                                                : (item.product_name_ar || item.product_name_en);
+                                            const unitPrice = Number(item.unit_price || 0);
+                                            const qty = Number(item.quantity || 0);
+                                            const lineTotal = unitPrice * qty;
+                                        %>
+                                        <tr class="border-b border-white/5 last:border-b-0">
+                                            <td class="py-2.5 font-semibold text-white">
+                                                <% if (item.product_id) { %>
+                                                    <a href="/products/<%= item.product_id %>" class="hover:text-brand-primary transition">
+                                                        <%= itemName %>
+                                                    </a>
+                                                <% } else { %>
+                                                    <%= itemName %>
+                                                <% } %>
+                                            </td>
+                                            <td class="py-2.5 text-center text-brand-metal"><%= qty %></td>
+                                            <td class="py-2.5 text-center text-brand-muted"><%= unitPrice.toFixed(2) %></td>
+                                            <td class="py-2.5 text-end font-bold text-brand-primary"><%= lineTotal.toFixed(2) %></td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- بيانات الشحن والملخص والإجراءات -->
+                        <div class="lg:col-span-4 bg-black/30 rounded-xl p-4 border border-white/5 flex flex-col justify-between gap-4">
+                            <div class="space-y-2 text-xs">
+                                <div class="flex items-center gap-2 text-brand-primary font-bold mb-1">
+                                    <i class="fa-solid fa-truck-fast"></i>
+                                    <span><%= t.invoice.shipping %></span>
+                                </div>
+                                <p class="text-brand-metal">
+                                    <strong><%= t.cart.governorate %>:</strong> <%= order.governorate || '-' %> - <%= order.center || '-' %>
+                                </p>
+                                <p class="text-brand-muted leading-relaxed">
+                                    <strong><%= t.invoice.address %>:</strong> <%= order.shipping_address %>
+                                </p>
+                                <p class="text-brand-muted">
+                                    <strong><%= t.auth.phone %>:</strong> <span dir="ltr"><%= order.phone %></span>
+                                </p>
+                                <p class="text-brand-muted">
+                                    <strong><%= t.invoice.paymentMethod %>:</strong>
+                                    <%= order.payment_method === 'online'
+                                        ? (lang === 'ar' ? 'إنستا باي / فودافون كاش' : 'InstaPay / Vodafone Cash')
+                                        : (lang === 'ar' ? 'الدفع عند الاستلام (كاش)' : 'Cash on Delivery (COD)') %>
+                                </p>
+
+                                <div class="pt-2 border-t border-white/10 space-y-1">
+                                    <div class="flex justify-between text-brand-muted">
+                                        <span><%= t.cart.shipping %>:</span>
+                                        <span><%= order.shipping_cost.toFixed(2) %> <%= t.currency %></span>
+                                    </div>
+                                    <% if (order.discount_amount > 0) { %>
+                                        <div class="flex justify-between text-brand-success">
+                                            <span><%= t.cart.discountLabel %> <%= order.coupon_code ? `(${order.coupon_code})` : '' %>:</span>
+                                            <span>- <%= order.discount_amount.toFixed(2) %> <%= t.currency %></span>
+                                        </div>
+                                    <% } %>
+                                    <div class="flex justify-between font-black text-white text-sm pt-1 border-t border-white/10">
+                                        <span><%= t.invoice.grandTotal %>:</span>
+                                        <span class="text-brand-primary"><%= order.total_amount.toFixed(2) %> <%= t.currency %></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- أزرار الإجراءات -->
+                            <div class="space-y-2 pt-3 border-t border-white/10">
+                                <a href="/my-orders/<%= order.id %>/invoice" target="_blank" rel="noopener noreferrer" class="btn-primary w-full py-2 text-xs">
+                                    <i class="fa-solid fa-print"></i>
+                                    <span><%= t.admin.printInvoice %> (EN)</span>
+                                </a>
+
+                                <% if (order.status === 'pending') { %>
+                                    <form action="/my-orders/<%= order.id %>/cancel" method="POST">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <button type="submit" class="btn-danger w-full py-2 text-xs">
+                                            <i class="fa-solid fa-xmark"></i>
+                                            <span><%= lang === 'ar' ? 'إلغاء الطلب' : 'Cancel Order' %></span>
+                                        </button>
+                                    </form>
+                                <% } %>
+
+                                <% if (order.status === 'delivered' && !order.return_status) { %>
+                                    <a href="/returns" class="btn-secondary w-full py-2 text-xs">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                        <span><%= lang === 'ar' ? 'طلب استرجاع' : 'Request Return' %></span>
+                                    </a>
+                                <% } %>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } %>
+
+</div>
+
+<%- include('../layouts/footer') %>

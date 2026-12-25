@@ -1,0 +1,14 @@
+<%- include('../layouts/header') %>
+<section class="max-w-md mx-auto px-4 py-12 animate-fadeIn"><div class="glass-card p-8">
+<div class="text-center mb-8"><div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-brand-primary/10 border border-brand-primary/40 flex items-center justify-center text-brand-primary text-3xl shadow-glow"><i class="fa-solid fa-right-to-bracket"></i></div><h1 class="text-2xl font-extrabold text-white mb-1"><%= t.auth.loginTitle %></h1><p class="text-sm text-brand-muted"><%= t.siteName %></p></div>
+<% if(typeof errors!=='undefined'&&errors.length>0){ %><div class="alert-error"><ul class="list-disc list-inside space-y-1 text-sm"><% errors.forEach(e=>{ %><li><%= e %></li><% }) %></ul></div><% } %>
+<form action="/auth/login" method="POST" class="space-y-5" novalidate>
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div><label for="email" class="input-label"><i class="fa-solid fa-envelope text-brand-primary ml-1"></i><%= t.auth.email %></label><input type="email" id="email" name="email" value="<%= old&&old.email?old.email:'' %>" class="input-field" placeholder="name@example.com" dir="ltr" required autocomplete="email" autofocus></div>
+<div><label for="password" class="input-label"><i class="fa-solid fa-lock text-brand-primary ml-1"></i><%= t.auth.password %></label><div class="relative"><input type="password" id="password" name="password" class="input-field pl-10" placeholder="••••••••" dir="ltr" required autocomplete="current-password"><button type="button" onclick="togglePassword('password',this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted hover:text-brand-primary transition"><i class="fa-regular fa-eye"></i></button></div><div class="text-end mt-2"><a href="/auth/forgot-password" class="text-xs text-brand-primary hover:underline font-semibold"><%= lang==='ar'?'نسيت كلمة المرور؟':'Forgot password?' %></a></div></div>
+<button type="submit" class="btn-primary w-full py-3 text-base mt-2"><i class="fa-solid fa-arrow-right-to-bracket"></i><span><%= t.auth.loginBtn %></span></button>
+</form>
+<div class="mt-6 pt-5 border-t border-white/10 text-center text-sm text-brand-muted"><span><%= t.auth.noAccount %></span><a href="/auth/register" class="text-brand-primary font-bold hover:underline mr-1"><%= t.nav.register %></a></div>
+</div></section>
+<script>function togglePassword(id,btn){const i=document.getElementById(id),ic=btn.querySelector('i');if(i.type==='password'){i.type='text';ic.classList.remove('fa-eye');ic.classList.add('fa-eye-slash');}else{i.type='password';ic.classList.remove('fa-eye-slash');ic.classList.add('fa-eye');}}</script>
+<%- include('../layouts/footer') %>

@@ -1,0 +1,10 @@
+require('dotenv').config();
+const fs=require('fs'),path=require('path'),{execSync}=require('child_process');
+const buildCssIfNeeded=()=>{try{const out=path.join(__dirname,'public/css/style.css'),inp=path.join(__dirname,'src/styles/input.css'),views=path.join(__dirname,'src/views');const getLatest=(dir)=>{let m=0;for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);if(e.isDirectory())m=Math.max(m,getLatest(p));else if(e.name.endsWith('.ejs'))m=Math.max(m,fs.statSync(p).mtimeMs);}return m;};const need=!fs.existsSync(out)||fs.statSync(inp).mtimeMs>fs.statSync(out).mtimeMs||getLatest(views)>fs.statSync(out).mtimeMs;if(need){console.log('🎨 Building Tailwind CSS...');execSync('npx tailwindcss -i ./src/styles/input.css -o ./public/css/style.css',{cwd:__dirname,stdio:'ignore'});console.log('✅ CSS built');}}catch(e){console.warn('⚠️ CSS build skipped:',e.message);}};
+buildCssIfNeeded();
+const app=require('./src/app'),{pool}=require('./src/config/db'),PORT=Number(process.env.PORT)||3000,HOST='0.0.0.0';
+const server=app.listen(PORT,HOST,()=>{console.log(`🚀 Server running on http://localhost:${PORT} (0.0.0.0)`);});
+const shutdown=async(s)=>{console.log(`\n🛑 ${s} received, closing...`);server.close(async()=>{try{await pool.end();process.exit(0);}catch{process.exit(1);}});setTimeout(()=>process.exit(1),10000).unref();};
+process.on('SIGINT',()=>shutdown('SIGINT'));process.on('SIGTERM',()=>shutdown('SIGTERM'));
+process.on('unhandledRejection',r=>console.error('❌ Unhandled Rejection:',r));
+process.on('uncaughtException',e=>{console.error('❌ Uncaught Exception:',e.message);shutdown('uncaughtException');});

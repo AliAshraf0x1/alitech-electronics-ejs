@@ -1,0 +1,14 @@
+<%- include('../layouts/header') %>
+<div class="max-w-7xl mx-auto px-4 py-8">
+<%- include('../partials/adminNav') %>
+<h1 class="text-2xl font-black text-white mb-6"><i class="fa-solid fa-images text-brand-primary ml-2"></i> <%= t.admin.banners %></h1>
+<div class="glass-card p-6 mb-6"><form action="/admin/banners?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div><label class="input-label">Image (JPG/PNG/WEBP) *</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp" required class="input-field text-sm"></div>
+<div><label class="input-label">Link (Optional)</label><input type="text" name="link" class="input-field text-sm" placeholder="/products?category=1"></div>
+<button type="submit" class="btn-primary py-2.5 text-sm"><i class="fa-solid fa-upload"></i> Upload Banner</button>
+</form></div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"><% (banners||[]).forEach(b=>{ %><div class="glass-card overflow-hidden"><img src="<%= b.image_url %>" class="w-full h-44 object-cover" alt="Banner"><div class="p-3 flex items-center justify-between"><span class="text-xs text-brand-muted truncate"><%= b.link||'No link' %></span><form action="/admin/banners/<%= b.id %>/delete" method="POST" data-confirm="Delete banner?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn-danger !py-1.5 !px-2.5 text-xs"><i class="fa-solid fa-trash"></i></button></form></div></div><% }) %></div>
+</div>
+<script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('form[data-confirm]').forEach(f=>f.addEventListener('submit',e=>{if(!confirm(f.getAttribute('data-confirm')||'Are you sure?'))e.preventDefault();}));});</script>
+<%- include('../layouts/footer') %>

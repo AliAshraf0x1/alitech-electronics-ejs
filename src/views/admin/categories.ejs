@@ -1,0 +1,20 @@
+<%- include('../layouts/header') %>
+<% const isAr=lang==='ar'; %>
+<div class="max-w-7xl mx-auto px-4 py-8">
+<%- include('../partials/adminNav') %>
+<h1 class="text-2xl font-black text-white mb-6 flex items-center gap-2.5"><i class="fa-solid fa-layer-group text-brand-primary"></i><span><%= isAr?'إدارة التصنيفات':'Categories' %></span></h1>
+<div class="glass-card p-6 mb-6 border border-brand-primary/30">
+<form action="/admin/categories" method="POST" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div><label class="input-label"><%= isAr?'الاسم (عربي) *':'Arabic Name *' %></label><input type="text" name="name_ar" class="input-field text-sm" required></div>
+<div><label class="input-label"><%= isAr?'الاسم (إنجليزي)':'English Name' %></label><input type="text" name="name_en" class="input-field text-sm" dir="ltr"></div>
+<div><button type="submit" class="btn-primary w-full py-2.5 text-sm"><i class="fa-solid fa-plus"></i> <%= isAr?'إضافة':'Add' %></button></div>
+</form>
+</div>
+<div class="glass-card p-5 overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-sm text-start">
+<thead><tr class="text-xs text-brand-muted border-b border-white/10 bg-black/30"><th class="p-3 text-start">#</th><th class="p-3 text-start"><%= isAr?'عربي':'Arabic' %></th><th class="p-3 text-start"><%= isAr?'إنجليزي':'English' %></th><th class="p-3 text-end"><%= t.orders.actions %></th></tr></thead>
+<tbody><% (categories||[]).forEach((cat,idx)=>{ %><tr class="border-b border-white/5"><td class="p-3 font-bold text-brand-primary"><%= idx+1 %></td><td class="p-3 font-bold text-white"><%= cat.name_ar %></td><td class="p-3 text-brand-metal" dir="ltr"><%= cat.name_en||'-' %></td><td class="p-3 text-end"><form action="/admin/categories/<%= cat.id %>/delete" method="POST" data-confirm="<%= isAr?'تأكيد الحذف؟':'Delete?' %>"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn-danger !py-1.5 !px-3 text-xs"><i class="fa-solid fa-trash"></i></button></form></td></tr><% }) %></tbody>
+</table></div></div>
+</div>
+<script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('form[data-confirm]').forEach(f=>f.addEventListener('submit',e=>{if(!confirm(f.getAttribute('data-confirm')||'Are you sure?'))e.preventDefault();}));});</script>
+<%- include('../layouts/footer') %>

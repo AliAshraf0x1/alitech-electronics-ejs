@@ -1,0 +1,3 @@
+const db=require('../config/db');
+exports.getNotificationsPage=async(req,res,next)=>{try{const uid=req.session.user.id,t=res.locals.t,r=await db.query("SELECT * FROM notifications WHERE user_id=$1 AND type NOT LIKE 'admin_%' ORDER BY id DESC LIMIT 100",[uid]);await db.query("UPDATE notifications SET is_read=TRUE WHERE user_id=$1 AND type NOT LIKE 'admin_%'",[uid]);return res.render('notifications',{pageTitle:t.nav.notifications,notifications:r.rows});}catch(e){return next(e);}};
+exports.getUnreadCountJson=async(req,res)=>{try{const r=await db.query("SELECT COUNT(*) AS c FROM notifications WHERE user_id=$1 AND is_read=FALSE AND type NOT LIKE 'admin_%'",[req.session.user.id]);return res.json({count:parseInt(r.rows[0].c,10)});}catch{return res.json({count:0});}};

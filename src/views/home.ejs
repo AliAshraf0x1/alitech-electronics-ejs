@@ -1,0 +1,75 @@
+<%- include('layouts/header') %>
+<%
+const rawWa=(typeof settings!=='undefined'&&settings.whatsapp_number)?String(settings.whatsapp_number):'01109548290',cleanDigits=rawWa.replace(/\D/g,''),waNumber=cleanDigits.startsWith('0')?'20'+cleanDigits.slice(1):cleanDigits;
+const contactMsg=lang==='ar'?'مرحباً إدارة AliTech Electronics، أريد الاستفسار عن قطع إلكترونية.':'Hello AliTech Electronics, I have an inquiry.',contactWaLink=`https://wa.me/${waNumber}?text=${encodeURIComponent(contactMsg)}`;
+%>
+<% if(typeof settings!=='undefined'&&settings.announcement_text){ %><div class="bg-gradient-to-l from-brand-primary/20 via-brand-primary/10 to-transparent border-b border-brand-primary/30 py-3 px-4 text-center text-sm font-bold text-brand-metal"><i class="fa-solid fa-bullhorn text-brand-primary ml-2"></i><span><%= settings.announcement_text %></span></div><% } %>
+<section class="relative overflow-hidden border-b border-brand-primary/15">
+<div class="absolute -top-24 -right-24 w-96 h-96 bg-brand-primary/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-24 -left-24 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="max-w-7xl mx-auto px-4 py-12 md:py-16 relative z-10">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+<div class="lg:col-span-7 text-center lg:text-start space-y-5">
+<span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-brand-primary/10 text-brand-primary border border-brand-primary/30"><i class="fa-solid fa-bolt"></i><span><%= lang==='ar'?'قطع أصلية ومشاريع هندسية جاهزة للتسليم':'Original Parts & Engineering Projects' %></span></span>
+<h1 class="text-3xl sm:text-4xl lg:text-4xl xl:text-5xl font-black text-white">
+<% if(lang==='ar'){ %>
+<span class="block">كل قطع الإلكترونيات</span>
+<span class="block mt-3">لمشاريعك في <span class="text-brand-primary inline-block mx-1 drop-shadow-[0_0_15px_rgba(0,168,232,0.45)]">AliTech</span></span>
+<% }else{ %>
+<span class="block">All Electronics</span>
+<span class="block mt-3">for Your Projects at <span class="text-brand-primary inline-block mx-1 drop-shadow-[0_0_15px_rgba(0,168,232,0.45)]">AliTech</span></span>
+<% } %>
+</h1>
+<p class="text-brand-muted text-base sm:text-lg max-w-2xl mx-auto lg:mx-0"><%= t.tagline %></p>
+<form action="/products" method="GET" class="max-w-xl mx-auto lg:mx-0"><div class="relative flex items-center"><input type="text" name="q" placeholder="<%= t.nav.searchPlaceholder %>" class="input-field py-3.5 pl-4 pr-12 rounded-full text-sm shadow-glass"><button type="submit" class="absolute left-2 btn-primary py-2 px-4 rounded-full text-sm"><i class="fa-solid fa-magnifying-glass"></i></button></div></form>
+<div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2"><a href="/products" class="btn-primary px-6 py-3"><i class="fa-solid fa-box-open"></i><span><%= t.products.allProducts %></span></a><a href="/cart" class="btn-secondary px-6 py-3"><i class="fa-solid fa-cart-shopping"></i><span><%= t.nav.cart %></span></a></div>
+</div>
+<div class="lg:col-span-5"><div class="glass-card p-6 space-y-4">
+<div class="flex items-center justify-between border-b border-white/10 pb-3"><div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-brand-danger"></span><span class="w-3 h-3 rounded-full bg-brand-warning"></span><span class="w-3 h-3 rounded-full bg-brand-success"></span></div><span class="text-xs font-mono text-brand-primary">Arduino • ESP32 • Sensors</span></div>
+<div class="space-y-3 text-sm">
+<div class="flex items-center justify-between bg-black/40 border border-brand-primary/20 rounded-lg p-3 gap-2"><span class="flex items-center gap-2 text-brand-metal font-semibold"><i class="fa-solid fa-microchip text-brand-primary"></i>Arduino Uno / Nano / Mega</span><span class="badge badge-success shrink-0"><%= t.products.inStock %></span></div>
+<div class="flex items-center justify-between bg-black/40 border border-brand-primary/20 rounded-lg p-3 gap-2"><span class="flex items-center gap-2 text-brand-metal font-semibold"><i class="fa-solid fa-satellite-dish text-brand-primary"></i>ESP32 / ESP8266 / Sensors</span><span class="badge badge-primary shrink-0">IoT</span></div>
+<div class="flex items-center justify-between bg-black/40 border border-brand-primary/20 rounded-lg p-3 gap-2"><span class="flex items-center gap-2 text-brand-metal font-semibold"><i class="fa-solid fa-gears text-brand-primary"></i>Motors • Drivers • Relays</span><span class="badge badge-warning shrink-0">Robotics</span></div>
+<div class="flex items-center justify-between bg-black/40 border border-brand-primary/20 rounded-lg p-3 gap-2"><span class="flex items-center gap-2 text-brand-metal font-semibold"><i class="fa-solid fa-bolt text-brand-primary"></i>Transistors • Diodes • ICs</span><span class="badge badge-success shrink-0">Components</span></div>
+</div></div></div>
+</div></div></section>
+<% if(typeof flashProducts!=='undefined'&&flashProducts.length>0){ %>
+<section class="max-w-7xl mx-auto px-4 pt-14">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-fire text-brand-warning animate-pulse"></i><span><%= lang==='ar'?'عروض خاطفة محدودة!':'Limited Flash Sales!' %></span></h2><a href="/products?sort=price_asc" class="text-sm font-bold text-brand-primary hover:underline"><%= lang==='ar'?'عرض الكل':'View All' %> <i class="fa-solid fa-angle-left"></i></a></div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+<% flashProducts.forEach(p=>{ %>
+<div class="glass-card overflow-hidden flex flex-col border-brand-warning/40 hover:border-brand-warning transition-all duration-300">
+<div class="relative h-48 bg-white/5 overflow-hidden"><img src="<%= p.main_image %>" alt="<%= p.display_name %>" loading="lazy" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"><% if(p.discount_label>0){ %><span class="absolute top-2 right-2 badge badge-danger">-<%= p.discount_label %>%</span><% } %><span class="absolute bottom-2 left-2 bg-black/80 text-brand-warning text-xs font-extrabold px-2.5 py-1 rounded-lg border border-brand-warning/40 flash-timer" data-ends="<%= new Date(p.flash_sale_ends_at).toISOString() %>"><i class="fa-regular fa-clock ml-1"></i> --</span></div>
+<div class="p-5 flex flex-col flex-grow space-y-3"><% if(p.brand){ %><span class="text-[11px] font-bold text-brand-primary uppercase"><%= p.brand %></span><% } %><h3 class="font-bold text-white text-sm line-clamp-2"><%= p.display_name %></h3>
+<div class="mt-auto pt-3 border-t border-white/10 space-y-3"><div class="flex flex-wrap items-baseline gap-2"><span class="text-lg font-black text-brand-warning"><%= p.final_price.toFixed(2) %> <%= t.currency %></span><% if(p.old_price){ %><span class="text-xs text-brand-muted line-through"><%= p.old_price.toFixed(2) %></span><% } %></div>
+<div class="grid grid-cols-2 gap-2"><a href="/products/<%= p.id %>" class="btn-secondary py-2 px-2 text-xs justify-center"><i class="fa-solid fa-eye"></i><span><%= t.orders.details %></span></a><form action="/cart/add" method="POST" class="w-full"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="product_id" value="<%= p.id %>"><input type="hidden" name="quantity" value="1"><button type="submit" class="btn-primary w-full py-2 px-2 text-xs" <%= !p.in_stock?'disabled':'' %>><i class="fa-solid fa-cart-plus"></i><span><%= lang==='ar'?'أضف':'Add' %></span></button></form></div></div></div></div>
+<% }) %></div></section>
+<% } %>
+<% if(typeof categories!=='undefined'&&categories.length>0){ %>
+<section class="max-w-7xl mx-auto px-4 pt-14"><div class="flex items-center justify-between mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-layer-group text-brand-primary"></i><span><%= t.nav.categories %></span></h2></div>
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+<% categories.forEach(cat=>{ %><a href="/products?category=<%= cat.id %>" class="glass-card p-5 text-center hover:border-brand-primary hover:shadow-glow transition-all duration-300 group"><div class="w-11 h-11 mx-auto mb-3 rounded-xl bg-brand-primary/10 border border-brand-primary/30 flex items-center justify-center text-brand-primary text-lg group-hover:scale-110 transition-transform"><i class="fa-solid fa-microchip"></i></div><span class="text-sm font-bold text-brand-metal group-hover:text-brand-primary transition block truncate"><%= lang==='en'?(cat.name_en||cat.name_ar):cat.name_ar %></span></a><% }) %>
+</div></section>
+<% } %>
+<section class="max-w-7xl mx-auto px-4 pt-16">
+<div class="flex flex-wrap items-center justify-between gap-3 mb-6"><h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-boxes-stacked text-brand-primary"></i><span><%= lang==='ar'?'أحدث المنتجات':'Latest Products' %></span></h2><a href="/products" class="text-sm font-bold text-brand-primary hover:underline"><%= lang==='ar'?'كل المنتجات':'All Products' %> <i class="fa-solid fa-angle-left"></i></a></div>
+<% if(!latestProducts||latestProducts.length===0){ %><div class="glass-card p-10 text-center text-brand-muted"><i class="fa-solid fa-box-open text-4xl mb-3 text-brand-primary/50 block"></i><p><%= lang==='ar'?'لا توجد منتجات مضافة حالياً.':'No products added yet.' %></p></div>
+<% }else{ %>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+<% latestProducts.forEach(p=>{ %>
+<div class="glass-card overflow-hidden flex flex-col hover:border-brand-primary/60 transition-all duration-300 group">
+<a href="/products/<%= p.id %>" class="relative h-48 bg-white/5 overflow-hidden block"><img src="<%= p.main_image %>" alt="<%= p.display_name %>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"><% if(p.discount_label>0){ %><span class="absolute top-2 right-2 badge badge-danger">-<%= p.discount_label %>%</span><% } %><% if(!p.in_stock){ %><div class="absolute inset-0 bg-black/70 flex items-center justify-center"><span class="badge badge-danger text-sm px-3 py-1"><%= t.products.outOfStock %></span></div><% } %></a>
+<div class="p-5 flex flex-col flex-grow space-y-3">
+<div class="flex items-center justify-between text-xs"><span class="font-bold text-brand-primary uppercase truncate"><%= p.brand||'AliTech' %></span></div>
+<a href="/products/<%= p.id %>" class="font-bold text-white text-sm line-clamp-2 hover:text-brand-primary transition"><%= p.display_name %></a>
+<div class="mt-auto pt-3 border-t border-white/10 space-y-3">
+<div class="flex flex-wrap items-baseline justify-between gap-2"><div class="flex items-baseline gap-2"><span class="text-lg font-black text-brand-primary"><%= p.final_price.toFixed(2) %> <%= t.currency %></span><% if(p.old_price){ %><span class="text-xs text-brand-muted line-through"><%= p.old_price.toFixed(2) %></span><% } %></div><% if(p.in_stock){ %><span class="text-[11px] text-brand-success font-bold"><%= lang==='ar'?'متوفر':'In Stock' %></span><% } %></div>
+<div class="grid grid-cols-2 gap-2"><a href="/products/<%= p.id %>" class="btn-secondary py-2 px-2 text-xs justify-center"><i class="fa-solid fa-eye"></i><span><%= t.orders.details %></span></a><form action="/cart/add" method="POST" class="w-full"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="product_id" value="<%= p.id %>"><input type="hidden" name="quantity" value="1"><button type="submit" class="btn-primary w-full py-2 px-2 text-xs" <%= !p.in_stock?'disabled':'' %>><i class="fa-solid fa-cart-plus"></i><span><%= lang==='ar'?'أضف للسلة':'Add to Cart' %></span></button></form></div>
+</div></div></div><% }) %></div><% } %></section>
+<% if(typeof banners!=='undefined'&&banners.length>0){ %>
+<section class="max-w-7xl mx-auto px-4 pt-16"><h2 class="text-xl sm:text-2xl font-extrabold text-white mb-5 flex items-center gap-2"><i class="fa-solid fa-images text-brand-primary"></i><span><%= t.admin.banners %></span></h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5"><% banners.forEach(b=>{ const bh='<div class="relative h-48 sm:h-60 rounded-xl overflow-hidden glass-card group"><img src="'+b.image_url+'" alt="Banner" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"></div>'; %><% if(b.link){ %><a href="<%= b.link %>" class="block"><%- bh %></a><% }else{ %><%- bh %><% } %><% }) %></div></section>
+<% } %>
+<a href="<%= contactWaLink %>" target="_blank" rel="noopener noreferrer" class="fixed bottom-6 left-6 z-50 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(16,185,129,0.6)] hover:scale-110 transition-all duration-300" title="<%= lang==='ar'?'تواصل مع إدارة الموقع':'Contact Store Admin' %>"><i class="fa-brands fa-whatsapp"></i></a>
+<script>function updateFlashTimers(){const t=document.querySelectorAll('.flash-timer'),n=Date.now();t.forEach(el=>{const e=new Date(el.dataset.ends).getTime(),d=e-n;if(isNaN(e)||d<=0){el.textContent='انتهى العرض';return;}const h=Math.floor(d/36e5),m=Math.floor(d%36e5/6e4),s=Math.floor(d%6e4/1e3),p=x=>String(x).padStart(2,'0');el.innerHTML='<i class="fa-regular fa-clock ml-1"></i> '+p(h)+':'+p(m)+':'+p(s);});}updateFlashTimers();setInterval(updateFlashTimers,1000);</script>
+<%- include('layouts/footer') %>

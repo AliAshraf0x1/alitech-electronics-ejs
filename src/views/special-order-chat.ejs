@@ -1,0 +1,32 @@
+<%- include('layouts/header') %>
+<% const isAr=lang==='ar'; %>
+<div id="user-so-chat" data-csrf="<%= csrfToken %>" data-id="<%= order.id %>" data-lang="<%= lang %>" class="max-w-4xl mx-auto px-4 py-8">
+<div class="flex items-center justify-between mb-6"><h1 class="text-2xl font-black text-white flex items-center gap-2.5"><i class="fa-solid fa-comments text-brand-primary"></i><%= isAr?'محادثة الطلب الخاص':'Special Order Chat' %> #<%= order.id %></h1><a href="/special-order" class="btn-secondary py-1.5 px-4 text-xs"><i class="fa-solid fa-arrow-right"></i> <%= isAr?'العودة':'Back' %></a></div>
+<div class="glass-card p-4 mb-4"><p class="text-xs text-brand-muted mb-2"><%= isAr?'المنتجات في هذا الطلب:':'Items:' %></p><% items.forEach(it=>{ %><span class="badge badge-primary ml-1"><%= it.product_name %> × <%= it.quantity %></span><% }) %></div>
+<div class="glass-card flex flex-col h-[65vh] overflow-hidden">
+<div id="chat-box" class="flex-1 p-4 overflow-y-auto space-y-3 bg-black/30">
+<% if(!messages||!messages.length){ %><p class="text-center text-brand-muted text-sm mt-10"><%= isAr?'ابدأ المحادثة مع الإدارة.':'Start chat with admin.' %></p><% }else{ %>
+<% messages.forEach(m=>{ const isUser=m.sender_role==='user',hasImg=m.image_url&&/\.(jpg|jpeg|png|gif|webp)$/i.test(m.image_url); %>
+<div class="flex <%= isUser?'justify-end':'justify-start' %>"><div class="max-w-[80%] rounded-2xl px-4 py-2.5 text-sm <%= isUser?'bg-brand-primary text-black font-semibold':'bg-brand-card border border-brand-primary/30 text-white' %>">
+<% if(m.message_text){ %><p class="whitespace-pre-wrap leading-relaxed"><%= m.message_text %></p><% } %>
+<% if(m.image_url){ %><% if(hasImg){ %><a href="<%= m.image_url %>" target="_blank" class="block mt-2"><img src="<%= m.image_url %>" class="max-h-52 rounded-lg border border-white/20"></a><% }else{ %><a href="<%= m.image_url %>" target="_blank" class="inline-flex items-center gap-2 mt-2 text-xs underline">📎 <%= isAr?'ملف':'File' %></a><% } %><% } %>
+<span class="text-[10px] opacity-70 block mt-1"><%= new Date(m.created_at).toLocaleTimeString(isAr?'ar-EG':'en-US',{hour:'2-digit',minute:'2-digit'}) %></span>
+</div></div>
+<% }) %>
+<% } %>
+</div>
+<div class="p-3 border-t border-white/10 bg-brand-card/95">
+<form id="chat-form" action="/special-order/<%= order.id %>/messages?_csrf=<%= csrfToken %>" method="POST" enctype="multipart/form-data" class="flex flex-wrap gap-2 items-center"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="file" id="chat-file" name="attachment" class="hidden" accept="image/*,.pdf,.zip,.txt"><button type="button" id="btn-attach" class="btn-secondary !py-2.5 !px-3 text-sm"><i class="fa-solid fa-paperclip"></i></button><input type="text" id="chat-input" name="message_text" class="input-field flex-1 text-sm" placeholder="<%= isAr?'اكتب رسالتك...':'Type message...' %>" autocomplete="off"><button type="submit" class="btn-primary !py-2.5 !px-5 text-sm"><i class="fa-solid fa-paper-plane"></i> <%= isAr?'إرسال':'Send' %></button></form>
+<div id="chosen-file" class="text-xs text-brand-warning mt-1 hidden"></div>
+</div>
+</div>
+</div>
+<script>
+(function(){const app=document.getElementById('user-so-chat'),csrf=app.dataset.csrf,id=app.dataset.id,isAr=app.dataset.lang==='ar',box=document.getElementById('chat-box'),form=document.getElementById('chat-form'),input=document.getElementById('chat-input'),fileIn=document.getElementById('chat-file'),attach=document.getElementById('btn-attach'),chosen=document.getElementById('chosen-file');
+const render=msgs=>{const wasB=box.scrollHeight-box.scrollTop-box.clientHeight<80;box.innerHTML='';if(!msgs.length){const p=document.createElement('p');p.className='text-center text-brand-muted text-sm mt-10';p.textContent=isAr?'ابدأ المحادثة.':'Start.';box.appendChild(p);return;}msgs.forEach(m=>{const isUser=m.sender_role==='user',hasImg=m.image_url&&/\.(jpg|jpeg|png|gif|webp)$/i.test(m.image_url),row=document.createElement('div');row.className='flex '+(isUser?'justify-end':'justify-start');const b=document.createElement('div');b.className='max-w-[80%] rounded-2xl px-4 py-2.5 text-sm '+(isUser?'bg-brand-primary text-black font-semibold':'bg-brand-card border border-brand-primary/30 text-white');if(m.message_text){const p=document.createElement('p');p.className='whitespace-pre-wrap leading-relaxed';p.textContent=m.message_text;b.appendChild(p);}if(m.image_url){if(hasImg){const a=document.createElement('a');a.href=m.image_url;a.target='_blank';a.className='block mt-2';const i=document.createElement('img');i.src=m.image_url;i.className='max-h-52 rounded-lg border border-white/20';a.appendChild(i);b.appendChild(a);}else{const a=document.createElement('a');a.href=m.image_url;a.target='_blank';a.className='inline-flex items-center gap-2 mt-2 text-xs underline';a.textContent='📎 '+(isAr?'ملف':'File');b.appendChild(a);}}const t=document.createElement('span');t.className='text-[10px] opacity-70 block mt-1';t.textContent=new Date(m.created_at).toLocaleTimeString(isAr?'ar-EG':'en-US',{hour:'2-digit',minute:'2-digit'});b.appendChild(t);row.appendChild(b);box.appendChild(row);});if(wasB)box.scrollTop=box.scrollHeight;};
+let last='';const load=()=>{fetch('/special-order/'+id+'/messages-json',{headers:{'Accept':'application/json'}}).then(r=>r.json()).then(d=>{if(!d.ok)return;const s=JSON.stringify(d.messages||[]);if(s!==last){last=s;render(d.messages||[]);}}).catch(()=>{});};
+load();setInterval(load,3000);
+form.addEventListener('submit',async e=>{e.preventDefault();const txt=input.value.trim(),file=fileIn.files&&fileIn.files[0]?fileIn.files[0]:null;if(!txt&&!file)return;const fd=new FormData();if(txt)fd.append('message_text',txt);if(file)fd.append('attachment',file);try{const r=await fetch('/special-order/'+id+'/messages?_csrf='+encodeURIComponent(csrf),{method:'POST',headers:{'Accept':'application/json'},body:fd}),d=await r.json();if(d.ok){input.value='';fileIn.value='';chosen.classList.add('hidden');load();}}catch{}});
+attach.addEventListener('click',()=>fileIn.click());fileIn.addEventListener('change',()=>{if(fileIn.files&&fileIn.files[0]){chosen.textContent='📎 '+fileIn.files[0].name;chosen.classList.remove('hidden');}else chosen.classList.add('hidden');});})();
+</script>
+<%- include('layouts/footer') %>

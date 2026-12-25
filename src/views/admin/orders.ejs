@@ -1,0 +1,23 @@
+<%- include('../layouts/header') %>
+<% const isAr=lang==='ar',getSB=s=>s==='delivered'?'badge-success':s==='shipped'?'badge-primary':s==='cancelled'?'badge-danger':'badge-warning'; %>
+<div class="max-w-7xl mx-auto px-4 py-8">
+<%- include('../partials/adminNav') %>
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6"><h1 class="text-2xl font-black text-white flex items-center gap-2.5"><i class="fa-solid fa-cart-shopping text-brand-primary"></i><span><%= t.admin.orders %></span><span class="badge badge-primary text-sm"><%= orders?orders.length:0 %></span></h1></div>
+<div class="glass-card p-5 overflow-hidden">
+<% if(!orders||orders.length===0){ %><div class="text-center py-12"><i class="fa-solid fa-cart-shopping text-5xl text-brand-primary/30 mb-4 block"></i><p class="text-brand-muted text-sm"><%= isAr?'لا توجد طلبات بعد.':'No orders yet.' %></p></div><% }else{ %>
+<div class="overflow-x-auto"><table class="w-full text-sm text-start"><thead><tr class="text-xs text-brand-muted border-b border-white/10 bg-black/30"><th class="p-3 text-start"><%= t.orders.orderNumber %></th><th class="p-3 text-start"><%= t.orders.customer %></th><th class="p-3 text-start"><%= t.cart.shippingInfo %></th><th class="p-3 text-start"><%= t.cart.paymentMethod %></th><th class="p-3 text-start"><%= t.orders.total %></th><th class="p-3 text-center"><%= t.orders.status %></th><th class="p-3 text-end"><%= t.orders.actions %></th></tr></thead><tbody>
+<% orders.forEach(o=>{ %><tr class="border-b border-white/5 hover:bg-white/[0.02]">
+<td class="p-3 align-top"><span class="font-extrabold text-brand-primary text-base">#<%= o.id %></span><p class="text-[11px] text-brand-muted mt-0.5"><%= new Date(o.created_at).toLocaleDateString(isAr?'ar-EG':'en-US') %></p></td>
+<td class="p-3 align-top"><p class="font-bold text-white"><%= o.customer_name||'-' %></p><% if(o.customer_email){ %><p class="text-xs text-brand-muted" dir="ltr"><%= o.customer_email %></p><% } %><p class="text-xs text-brand-primary font-semibold mt-0.5" dir="ltr"><i class="fa-solid fa-phone text-[10px] ml-0.5"></i> <%= o.phone||'-' %></p></td>
+<td class="p-3 align-top max-w-[220px]"><p class="text-xs font-bold text-brand-metal"><%= o.governorate||'-' %> - <%= o.center||'-' %></p><p class="text-xs text-brand-muted truncate" title="<%= o.shipping_address %>"><%= o.shipping_address||'-' %></p></td>
+<td class="p-3 align-top"><% if(o.payment_method==='online'){ %><span class="badge badge-primary"><%= isAr?'أونلاين':'Online' %></span><% if(o.payment_proof_url){ %><div class="mt-1.5"><a href="<%= o.payment_proof_url %>" target="_blank" class="text-[11px] text-brand-warning underline font-bold"><i class="fa-solid fa-image ml-0.5"></i> <%= t.cart.paymentProof %></a></div><% } %><% }else{ %><span class="badge bg-white/10 text-brand-metal border border-white/15"><%= isAr?'كاش (COD)':'COD' %></span><% } %></td>
+<td class="p-3 align-top"><span class="font-black text-brand-primary text-base"><%= o.total_amount.toFixed(2) %></span> <span class="text-xs text-brand-muted"><%= t.currency %></span><% if(o.discount_amount>0){ %><p class="text-[11px] text-brand-success"><%= t.cart.discountLabel %>: -<%= Number(o.discount_amount).toFixed(2) %></p><% } %></td>
+<td class="p-3 align-top text-center"><span class="badge <%= getSB(o.status) %> mb-2 block w-fit mx-auto"><%= t.orders[o.status]||o.status %></span><form action="/admin/orders/<%= o.id %>/status" method="POST" data-auto-submit="true"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><select name="status" class="input-field !py-1.5 !px-2 text-xs w-36"><option value="pending" <%= o.status==='pending'?'selected':'' %>><%= t.orders.pending %></option><option value="shipped" <%= o.status==='shipped'?'selected':'' %>><%= t.orders.shipped %></option><option value="delivered" <%= o.status==='delivered'?'selected':'' %>><%= t.orders.delivered %></option><option value="cancelled" <%= o.status==='cancelled'?'selected':'' %>><%= t.orders.cancelled %></option></select></form></td>
+<td class="p-3 align-top text-end"><a href="/my-orders/<%= o.id %>/invoice" target="_blank" class="btn-primary !py-1.5 !px-3 text-xs"><i class="fa-solid fa-print"></i> <span><%= t.admin.printInvoice %></span></a></td>
+</tr><% }) %>
+</tbody></table></div>
+<% } %>
+</div>
+</div>
+<script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('form[data-auto-submit] select').forEach(s=>s.addEventListener('change',()=>s.form&&s.form.submit()));});</script>
+<%- include('../layouts/footer') %>

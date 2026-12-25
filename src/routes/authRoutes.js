@@ -1,0 +1,10 @@
+const express=require('express'),rateLimit=require('express-rate-limit'),router=express.Router(),authController=require('../controllers/authController'),{requireAuth,requireGuest}=require('../middleware/auth'),isProd=process.env.NODE_ENV==='production';
+const makeLimiter=(windowMs,max,redirect)=>rateLimit({windowMs,max,standardHeaders:true,legacyHeaders:false,handler:(req,res)=>{req.flash('error_msg',res.locals.lang==='ar'?'محاولات كثيرة، حاول لاحقاً.':'Too many attempts, try later.');res.redirect(redirect);}});
+const loginLimiter=makeLimiter(15*60*1000,isProd?10:100,'/auth/login'),registerLimiter=makeLimiter(60*60*1000,isProd?8:100,'/auth/register'),verifyLimiter=makeLimiter(15*60*1000,isProd?15:150,'/auth/login'),forgotLimiter=makeLimiter(30*60*1000,isProd?5:50,'/auth/forgot-password');
+router.get('/register',requireGuest,authController.getRegister);router.post('/register',requireGuest,registerLimiter,authController.postRegister);
+router.get('/verify',requireGuest,authController.getVerify);router.post('/verify',requireGuest,verifyLimiter,authController.postVerify);
+router.get('/login',requireGuest,authController.getLogin);router.post('/login',requireGuest,loginLimiter,authController.postLogin);
+router.post('/logout',requireAuth,authController.postLogout);
+router.get('/forgot-password',requireGuest,authController.getForgotPassword);router.post('/forgot-password',requireGuest,forgotLimiter,authController.postForgotPassword);
+router.get('/reset-password',requireGuest,authController.getResetPassword);router.post('/reset-password',requireGuest,verifyLimiter,authController.postResetPassword);
+module.exports=router;

@@ -1,0 +1,127 @@
+<%- include('../layouts/header') %>
+<%
+const rawWa=(typeof settings!=='undefined'&&settings.whatsapp_number)?String(settings.whatsapp_number):'01109548290',cleanDigits=rawWa.replace(/\D/g,''),waNumber=cleanDigits.startsWith('0')?'20'+cleanDigits.slice(1):cleanDigits;
+const inquiryMsg=lang==='ar'?`مرحباً إدارة AliTech Electronics، لدي استفسار بخصوص: ${product.display_name}`:`Hello AliTech Electronics, I have an inquiry regarding: ${product.display_name}`,inquiryWaLink=`https://wa.me/${waNumber}?text=${encodeURIComponent(inquiryMsg)}`;
+const galleryImages=(product.images&&product.images.length>0)?product.images:[product.main_image];
+%>
+<div class="max-w-7xl mx-auto px-4 py-8">
+<nav class="text-xs text-brand-muted mb-6 flex flex-wrap items-center gap-1.5">
+<a href="/" class="hover:text-brand-primary transition"><%= t.nav.home %></a><span>/</span>
+<a href="/products" class="hover:text-brand-primary transition"><%= t.nav.products %></a>
+<% if(categoryName){ %><span>/</span><a href="/products?category=<%= product.category_id %>" class="hover:text-brand-primary transition"><%= categoryName %></a><% } %>
+<span>/</span><span class="text-brand-metal font-semibold truncate max-w-[200px]"><%= product.display_name %></span>
+</nav>
+<div class="glass-card p-6 md:p-8 mb-10">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<div class="lg:col-span-5 space-y-3">
+<div class="relative h-80 sm:h-96 bg-white/5 rounded-xl overflow-hidden border border-brand-primary/20 flex items-center justify-center">
+<img id="main-product-img" src="<%= galleryImages[0] %>" alt="<%= product.display_name %>" class="w-full h-full object-contain">
+<% if(product.discount_label>0){ %><span class="absolute top-3 right-3 badge badge-danger text-sm px-3 py-1">-<%= product.discount_label %>%</span><% } %>
+<% if(product.is_flash_sale){ %><span class="absolute bottom-3 left-3 bg-black/85 text-brand-warning text-xs font-extrabold px-3 py-1.5 rounded-lg border border-brand-warning/50 flash-timer" data-ends="<%= new Date(product.flash_sale_ends_at).toISOString() %>"><i class="fa-regular fa-clock ml-1"></i> --</span><% } %>
+</div>
+<% if(galleryImages.length>1){ %>
+<div class="grid grid-cols-5 gap-2">
+<% galleryImages.forEach((imgUrl,idx)=>{ %><button type="button" onclick="switchMainImage('<%= imgUrl %>',this)" class="h-16 rounded-lg overflow-hidden border-2 <%= idx===0?'border-brand-primary':'border-white/10 hover:border-brand-primary/50' %> bg-white/5 transition thumb-btn"><img src="<%= imgUrl %>" alt="Thumbnail <%= idx+1 %>" class="w-full h-full object-cover"></button><% }) %>
+</div>
+<% } %>
+</div>
+<div class="lg:col-span-7 flex flex-col justify-between space-y-6">
+<div class="space-y-4">
+<div class="flex flex-wrap items-center gap-2">
+<% if(product.brand){ %><span class="badge badge-primary"><%= product.brand %></span><% } %>
+<% if(categoryName){ %><span class="badge bg-white/10 text-brand-metal border border-white/15"><%= categoryName %></span><% } %>
+<% if(product.in_stock){ %><span class="badge badge-success"><i class="fa-solid fa-check ml-1"></i> <%= t.products.inStock %></span><% }else{ %><span class="badge badge-danger"><%= t.products.outOfStock %></span><% } %>
+</div>
+<h1 class="text-2xl sm:text-3xl font-black text-white leading-[1.5]"><%= product.display_name %></h1>
+<div class="flex items-center gap-2">
+<div class="flex items-center text-brand-warning text-sm"><% for(let i=1;i<=5;i++){ %><i class="fa-<%= i<=Math.round(product.average_rating)?'solid':'regular' %> fa-star"></i><% } %></div>
+<span class="text-sm font-bold text-white"><%= product.average_rating.toFixed(1) %></span>
+<span class="text-xs text-brand-muted">(<%= product.review_count %> <%= lang==='ar'?'تقييم':'reviews' %>)</span>
+</div>
+<div class="bg-black/30 border border-brand-primary/20 rounded-xl p-4">
+<div class="flex flex-wrap items-baseline gap-3"><span class="text-3xl font-black text-brand-primary drop-shadow-[0_0_10px_rgba(0,168,232,0.35)]"><%= product.final_price.toFixed(2) %> <%= t.currency %></span><% if(product.old_price){ %><span class="text-base text-brand-muted line-through"><%= product.old_price.toFixed(2) %> <%= t.currency %></span><% } %></div>
+<p class="text-xs text-brand-muted mt-2 leading-relaxed"><%= lang==='ar'?'السعر النهائي شامل الخصم الحالي. الطلب يتم بالكامل من خلال سلة المشتريات.':'Final price includes discount. Ordering is completed inside the site cart.' %></p>
+</div>
+<div><h3 class="text-sm font-bold text-brand-primary mb-2"><%= t.products.specs %></h3><p class="text-sm text-brand-metal leading-[1.9] whitespace-pre-line"><%= product.display_description||(lang==='ar'?'لا يوجد وصف مضاف لهذا المنتج.':'No description available.') %></p></div>
+</div>
+<div class="space-y-3 pt-4 border-t border-white/10">
+<form action="/cart/add" method="POST" class="flex flex-wrap items-center gap-3">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<input type="hidden" name="product_id" value="<%= product.id %>">
+<div class="flex items-center bg-black/40 border border-white/15 rounded-lg">
+<button type="button" onclick="changeQty(-1)" class="px-3 py-2.5 text-brand-primary font-bold hover:bg-white/5">-</button>
+<input type="number" id="qty-input" name="quantity" value="1" min="1" max="99" class="w-14 bg-transparent text-center text-white font-bold focus:outline-none" <%= !product.in_stock?'disabled':'' %>>
+<button type="button" onclick="changeQty(1)" class="px-3 py-2.5 text-brand-primary font-bold hover:bg-white/5">+</button>
+</div>
+<button type="submit" class="btn-primary flex-1 py-3 min-w-[180px]" <%= !product.in_stock?'disabled':'' %>><i class="fa-solid fa-cart-plus"></i><span><%= t.products.addToCart %></span></button>
+</form>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+<a href="<%= inquiryWaLink %>" target="_blank" rel="noopener noreferrer" class="btn-success py-3 w-full justify-center"><i class="fa-brands fa-whatsapp text-lg"></i><span><%= lang==='ar'?'تواصل مع الإدارة للاستفسار':'Contact Admin for Inquiry' %></span></a>
+<form action="/wishlist/toggle" method="POST">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<input type="hidden" name="product_id" value="<%= product.id %>">
+<button type="submit" class="<%= inWishlist?'btn-danger':'btn-secondary' %> py-3 w-full justify-center"><i class="fa-<%= inWishlist?'solid':'regular' %> fa-heart"></i><span><%= inWishlist?(lang==='ar'?'إزالة من المفضلة':'Remove from Wishlist'):t.products.addToWishlist %></span></button>
+</form>
+</div>
+</div>
+</div>
+</div>
+</div>
+<section class="glass-card p-6 md:p-8 mb-10">
+<h2 class="text-xl font-extrabold text-white mb-6 flex items-center gap-2 border-b border-white/10 pb-3"><i class="fa-solid fa-star text-brand-warning"></i><span><%= lang==='ar'?'تقييمات العملاء':'Customer Reviews' %> (<%= reviews.length %>)</span></h2>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<div class="lg:col-span-7 space-y-4">
+<% if(reviews.length===0){ %><p class="text-sm text-brand-muted"><%= lang==='ar'?'لا توجد تقييمات بعد.':'No reviews yet.' %></p><% }else{ %>
+<% reviews.forEach(r=>{ %>
+<div class="bg-black/30 border border-white/10 rounded-xl p-4 space-y-2">
+<div class="flex items-center justify-between">
+<span class="font-bold text-sm text-white"><%= r.user_name %></span>
+<div class="flex items-center text-brand-warning text-xs"><% for(let i=1;i<=5;i++){ %><i class="fa-<%= i<=r.rating?'solid':'regular' %> fa-star"></i><% } %></div>
+</div>
+<% if(r.comment){ %><p class="text-sm text-brand-metal leading-relaxed"><%= r.comment %></p><% } %>
+<span class="text-[11px] text-brand-muted block"><%= new Date(r.created_at).toLocaleDateString(lang==='ar'?'ar-EG':'en-US') %></span>
+</div>
+<% }) %><% } %>
+</div>
+<div class="lg:col-span-5">
+<div class="bg-black/40 border border-brand-primary/25 rounded-xl p-5">
+<h3 class="font-bold text-brand-primary mb-4 text-sm"><%= lang==='ar'?'أضف تقييمك':'Write a Review' %></h3>
+<% if(user){ %>
+<form action="/products/<%= product.id %>/reviews" method="POST" class="space-y-4">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div><label class="input-label"><%= lang==='ar'?'التقييم (1 - 5)':'Rating (1 - 5)' %></label><select name="rating" class="input-field text-sm" required><option value="5">⭐⭐⭐⭐⭐ (5)</option><option value="4">⭐⭐⭐⭐ (4)</option><option value="3">⭐⭐⭐ (3)</option><option value="2">⭐⭐ (2)</option><option value="1">⭐ (1)</option></select></div>
+<div><label class="input-label"><%= lang==='ar'?'تعليقك':'Your Comment' %></label><textarea name="comment" rows="3" class="input-field text-sm"></textarea></div>
+<button type="submit" class="btn-primary w-full py-2.5 text-sm"><i class="fa-solid fa-paper-plane"></i> <%= lang==='ar'?'إرسال التقييم':'Submit Review' %></button>
+</form>
+<% }else{ %>
+<p class="text-sm text-brand-muted mb-4"><%= lang==='ar'?'يجب تسجيل الدخول لإضافة تقييم.':'Login required to review.' %></p>
+<a href="/auth/login" class="btn-secondary w-full py-2 text-sm justify-center"><i class="fa-solid fa-right-to-bracket"></i> <%= t.nav.login %></a>
+<% } %>
+</div>
+</div>
+</div>
+</section>
+<% if(relatedProducts&&relatedProducts.length>0){ %>
+<section>
+<h2 class="text-xl font-extrabold text-white mb-5 flex items-center gap-2"><i class="fa-solid fa-layer-group text-brand-primary"></i> <%= t.products.relatedProducts %></h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+<% relatedProducts.forEach(rp=>{ %>
+<div class="glass-card overflow-hidden flex flex-col hover:border-brand-primary/60 transition-all duration-300 group">
+<a href="/products/<%= rp.id %>" class="relative h-40 bg-white/5 overflow-hidden block"><img src="<%= rp.main_image %>" alt="<%= rp.display_name %>" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"></a>
+<div class="p-4 flex flex-col flex-grow space-y-2">
+<a href="/products/<%= rp.id %>" class="font-bold text-white text-sm leading-relaxed line-clamp-2 hover:text-brand-primary transition"><%= rp.display_name %></a>
+<div class="mt-auto flex items-center justify-between pt-2 border-t border-white/10"><span class="font-black text-brand-primary text-sm"><%= rp.final_price.toFixed(2) %> <%= t.currency %></span><a href="/products/<%= rp.id %>" class="text-xs text-brand-primary font-bold hover:underline"><%= t.orders.details %></a></div>
+</div>
+</div>
+<% }) %>
+</div>
+</section>
+<% } %>
+</div>
+<script>
+function switchMainImage(url,btn){const mainImg=document.getElementById('main-product-img');if(mainImg)mainImg.src=url;document.querySelectorAll('.thumb-btn').forEach(el=>{el.classList.remove('border-brand-primary');el.classList.add('border-white/10');});if(btn){btn.classList.remove('border-white/10');btn.classList.add('border-brand-primary');}}
+function changeQty(delta){const input=document.getElementById('qty-input');if(!input||input.disabled)return;const min=parseInt(input.min||'1',10),max=parseInt(input.max||'99',10);let val=parseInt(input.value||'1',10)+delta;if(val<min)val=min;if(val>max)val=max;input.value=val;}
+function updateFlashTimers(){const timers=document.querySelectorAll('.flash-timer'),now=Date.now();timers.forEach(el=>{const endsAt=new Date(el.dataset.ends).getTime(),diff=endsAt-now;if(isNaN(endsAt)||diff<=0){el.textContent='انتهى العرض';return;}const hours=Math.floor(diff/36e5),minutes=Math.floor(diff%36e5/6e4),seconds=Math.floor(diff%6e4/1e3),pad=n=>String(n).padStart(2,'0');el.innerHTML='<i class="fa-regular fa-clock ml-1"></i> '+pad(hours)+':'+pad(minutes)+':'+pad(seconds);});}
+if(document.querySelectorAll('.flash-timer').length>0){updateFlashTimers();setInterval(updateFlashTimers,1000);}
+</script>
+<%- include('../layouts/footer') %>

@@ -1,0 +1,37 @@
+<%- include('../layouts/header') %>
+<%
+const isAr=lang==='ar';
+const pts=customer.points_balance||0;
+const pv=Number(settings.point_value_egp||0.25);
+const txLabels={earned:'نقاط من طلب',redeemed:'استبدال',admin_add:'إضافة إدارية',admin_deduct:'خصم إداري',referral:'دعوة صديق',refund:'استرداد'};
+%>
+<div class="max-w-6xl mx-auto px-4 py-8">
+<%- include('../partials/adminNav') %>
+<div class="flex items-center justify-between mb-6"><h1 class="text-2xl font-black text-white flex items-center gap-2.5"><i class="fa-solid fa-user text-brand-primary"></i><%= isAr?'ملف العميل':'Customer Profile' %>: <%= customer.name %></h1><a href="/admin/users" class="btn-secondary py-1.5 px-4 text-xs"><i class="fa-solid fa-arrow-right"></i> <%= isAr?'العودة':'Back' %></a></div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+<div class="glass-card p-5"><h2 class="text-brand-primary font-extrabold mb-3 pb-2 border-b border-white/10"><i class="fa-solid fa-id-card ml-1.5"></i><%= isAr?'البيانات الأساسية':'Basic Info' %></h2>
+<div class="space-y-2 text-sm"><p><strong><%= t.auth.name %>:</strong> <%= customer.name %></p><p><strong><%= t.auth.email %>:</strong> <span dir="ltr"><%= customer.email %></span></p><p><strong><%= t.auth.phone %>:</strong> <span dir="ltr"><%= customer.phone||'-' %></span></p><p><strong><%= isAr?'العنوان':'Address' %>:</strong> <%= customer.address||'-' %></p><p><strong><%= isAr?'نبذة':'Bio' %>:</strong> <%= customer.bio||'-' %></p><p><strong><%= isAr?'الدور':'Role' %>:</strong> <span class="badge badge-primary"><%= roleLabels[customer.role]||customer.role %></span></p><p><strong><%= isAr?'مفعل':'Verified' %>:</strong> <%= customer.is_verified?'✅':'❌' %></p><p><strong><%= isAr?'تاريخ التسجيل':'Joined' %>:</strong> <%= new Date(customer.created_at).toLocaleDateString(isAr?'ar-EG':'en-US') %></p></div>
+</div>
+<div class="glass-card p-5 border border-amber-400/40 bg-amber-400/5"><h2 class="text-amber-300 font-extrabold mb-3 pb-2 border-b border-amber-400/30"><i class="fa-solid fa-coins ml-1.5"></i><%= isAr?'إدارة النقاط':'Points Management' %></h2>
+<div class="text-center mb-4"><span class="text-5xl font-black text-amber-300"><%= pts %></span><p class="text-xs text-brand-muted mt-1"><%= isAr?`= ${(pts*pv).toFixed(2)} جنيه خصم`:`= ${(pts*pv).toFixed(2)} EGP` %></p></div>
+<form action="/admin/users/<%= customer.id %>/points" method="POST" class="space-y-3"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><div class="grid grid-cols-2 gap-2"><input type="number" name="points" step="1" class="input-field text-sm text-center" placeholder="مثال: +50 أو -20" required><input type="text" name="note" class="input-field text-sm" placeholder="<%= isAr?'سبب التعديل':'Reason' %>"></div><button type="submit" class="btn-primary w-full py-2.5 text-sm"><i class="fa-solid fa-save"></i> <%= isAr?'تعديل النقاط وإشعار العميل':'Adjust & Notify' %></button></form>
+<p class="text-[11px] text-brand-muted mt-2"><%= isAr?'اكتب رقم موجب للإضافة أو سالب للخصم.': 'Positive to add, negative to deduct.' %></p>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+<div class="glass-card p-5"><h2 class="text-brand-primary font-extrabold mb-3 pb-2 border-b border-white/10"><i class="fa-solid fa-location-dot ml-1.5"></i><%= isAr?'العناوين':'Addresses' %></h2>
+<% if(!addresses.length){ %><p class="text-sm text-brand-muted"><%= isAr?'لا توجد عناوين.':'No addresses.' %></p><% }else{ %><div class="space-y-2"><% addresses.forEach(a=>{ %><div class="bg-black/30 border border-white/10 rounded-lg p-3 text-xs"><p class="font-bold text-white text-sm"><%= a.title %></p><p class="text-brand-primary"><%= a.governorate %> - <%= a.center %></p><p class="text-brand-muted"><%= a.address_details %></p><p dir="ltr"><%= a.phone %></p></div><% }) %></div><% } %>
+</div>
+<div class="glass-card p-5"><h2 class="text-brand-primary font-extrabold mb-3 pb-2 border-b border-white/10"><i class="fa-solid fa-clock-rotate-left ml-1.5"></i><%= isAr?'سجل النقاط':'Points History' %></h2>
+<% if(!pointsTx.length){ %><p class="text-sm text-brand-muted"><%= isAr?'لا توجد حركات.':'No history.' %></p><% }else{ %><div class="overflow-x-auto max-h-64 overflow-y-auto"><table class="w-full text-xs text-start"><thead><tr class="text-brand-muted border-b border-white/10"><th class="p-2 text-start"><%= isAr?'التاريخ':'Date' %></th><th class="p-2 text-start"><%= isAr?'النوع':'Type' %></th><th class="p-2 text-center"><%= isAr?'النقاط':'Points' %></th><th class="p-2 text-start"><%= isAr?'ملاحظة':'Note' %></th></tr></thead><tbody>
+<% pointsTx.forEach(tx=>{ const pos=Number(tx.points)>0; %><tr class="border-b border-white/5"><td class="p-2 text-brand-muted"><%= new Date(tx.created_at).toLocaleDateString(isAr?'ar-EG':'en-US') %></td><td class="p-2 text-white"><%= txLabels[tx.type]||tx.type %></td><td class="p-2 text-center font-bold <%= pos?'text-brand-success':'text-brand-danger' %>"><%= pos?'+':'' %><%= tx.points %></td><td class="p-2 text-brand-muted truncate max-w-[120px]"><%= tx.note||'-' %></td></tr><% }) %>
+</tbody></table></div><% } %>
+</div>
+</div>
+<div class="glass-card p-5"><h2 class="text-brand-primary font-extrabold mb-3 pb-2 border-b border-white/10"><i class="fa-solid fa-cart-shopping ml-1.5"></i><%= isAr?'طلبات العميل':'Customer Orders' %> (<%= orders.length %>)</h2>
+<% if(!orders.length){ %><p class="text-sm text-brand-muted"><%= isAr?'لا توجد طلبات.':'No orders.' %></p><% }else{ %><div class="overflow-x-auto"><table class="w-full text-sm text-start"><thead><tr class="text-xs text-brand-muted border-b border-white/10 bg-black/30"><th class="p-2 text-start">#</th><th class="p-2 text-start"><%= isAr?'التاريخ':'Date' %></th><th class="p-2 text-start"><%= t.orders.total %></th><th class="p-2 text-center"><%= t.orders.status %></th><th class="p-2 text-center"><%= isAr?'نقاط':'Pts' %></th><th class="p-2 text-end"><%= t.orders.actions %></th></tr></thead><tbody>
+<% orders.forEach(o=>{ %><tr class="border-b border-white/5"><td class="p-2 font-bold text-brand-primary">#<%= o.id %></td><td class="p-2 text-brand-muted text-xs"><%= new Date(o.created_at).toLocaleDateString(isAr?'ar-EG':'en-US') %></td><td class="p-2 font-bold text-brand-primary"><%= o.total_amount.toFixed(2) %> <%= t.currency %></td><td class="p-2 text-center"><span class="badge <%= o.status==='delivered'?'badge-success':o.status==='cancelled'?'badge-danger':o.status==='shipped'?'badge-primary':'badge-warning' %>"><%= t.orders[o.status]||o.status %></span></td><td class="p-2 text-center text-xs"><%= o.points_used>0?`-${o.points_used}`:'' %> <%= o.points_earned>0?`+${o.points_earned}`:'' %></td><td class="p-2 text-end"><a href="/admin/orders/<%= o.id %>" class="btn-primary !py-1 !px-2 text-xs"><i class="fa-solid fa-eye"></i></a></td></tr><% }) %>
+</tbody></table></div><% } %>
+</div>
+</div>
+<%- include('../layouts/footer') %>

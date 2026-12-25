@@ -1,0 +1,60 @@
+<%- include('../layouts/header') %>
+<%
+const isAr=lang==='ar',rlAr={customer:'عميل',admin:'أدمن',manager:'مدير',inventory:'موظف مخزون',orders:'محاسب / طلبات'},rlEn={customer:'Customer',admin:'Admin',manager:'Manager',inventory:'Inventory',orders:'Orders/Accountant'},rLbl=x=>isAr?(rlAr[x]||x):(rlEn[x]||x),isAdminReq=user.role==='admin';
+%>
+<div class="max-w-7xl mx-auto px-4 py-8">
+<%- include('../partials/adminNav') %>
+<h1 class="text-2xl font-black text-white mb-6 flex items-center gap-2.5"><i class="fa-solid fa-users text-brand-primary"></i><span><%= t.admin.customers %></span><span class="badge badge-primary text-sm"><%= users?users.length:0 %></span></h1>
+<div class="glass-card p-6 mb-6 border border-brand-primary/30">
+<h2 class="text-lg font-extrabold text-white mb-4 pb-2 border-b border-white/10"><i class="fa-solid fa-user-plus text-brand-primary ml-1.5"></i> <%= isAr?'إضافة حساب جديد وتحديد صلاحيته':'Create User with Role' %></h2>
+<form action="/admin/users/create" method="POST" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div class="lg:col-span-1"><label class="input-label"><%= t.auth.name %> *</label><input type="text" name="name" class="input-field text-sm" required></div>
+<div class="lg:col-span-1"><label class="input-label"><%= t.auth.email %> *</label><input type="email" name="email" class="input-field text-sm" dir="ltr" required></div>
+<div class="lg:col-span-1"><label class="input-label"><%= t.auth.password %> *</label><input type="password" name="password" class="input-field text-sm" dir="ltr" required minlength="8" placeholder="Aa1....."></div>
+<div class="lg:col-span-1"><label class="input-label"><%= t.auth.phone %></label><input type="text" name="phone" class="input-field text-sm" dir="ltr"></div>
+<div class="lg:col-span-1"><label class="input-label"><%= isAr?'الصلاحية':'Role' %></label><select name="role" class="input-field text-sm"><option value="customer"><%= rLbl('customer') %></option><option value="inventory"><%= rLbl('inventory') %></option><option value="orders"><%= rLbl('orders') %></option><option value="manager"><%= rLbl('manager') %></option><% if(isAdminReq){ %><option value="admin"><%= rLbl('admin') %></option><% } %></select></div>
+<div class="lg:col-span-1"><button type="submit" class="btn-primary w-full py-2.5 text-sm"><i class="fa-solid fa-plus"></i> <%= isAr?'إنشاء':'Create' %></button></div>
+</form>
+<p class="text-xs text-brand-muted mt-3 leading-relaxed"><i class="fa-solid fa-circle-info text-brand-primary ml-1"></i> <%= isAr?'كلمة المرور: 8 أحرف على الأقل وتحتوي حرف كبير وصغير ورقم.':'Password: 8+ chars with uppercase, lowercase, number.' %></p>
+</div>
+<div class="glass-card p-5 overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-sm text-start">
+<thead><tr class="text-xs text-brand-muted border-b border-white/10 bg-black/30"><th class="p-3 text-start"><%= t.auth.name %></th><th class="p-3 text-start"><%= t.auth.email %></th><th class="p-3 text-start"><%= t.auth.phone %></th><th class="p-3 text-center"><%= t.orders.status %></th><th class="p-3 text-start"><%= isAr?'تاريخ التسجيل':'Joined' %></th><th class="p-3 text-center"><%= isAr?'الصلاحية':'Role' %></th><th class="p-3 text-end"><%= t.orders.actions %></th></tr></thead>
+<tbody>
+<% (users||[]).forEach(u=>{ const isSelf=user.id===u.id,isTargetAdmin=u.role==='admin',locked=isSelf||(user.role==='manager'&&isTargetAdmin); %>
+<tr class="border-b border-white/5 hover:bg-white/[0.02]">
+<td class="p-3"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-full bg-brand-primary/15 border border-brand-primary/40 text-brand-primary flex items-center justify-center font-bold text-sm shrink-0"><%= (u.name||'U').charAt(0).toUpperCase() %></div><div><p class="font-bold text-white"><%= u.name %></p><% if(isSelf){ %><span class="text-[10px] text-brand-primary font-bold"><%= isAr?'(أنت)':'(You)' %></span><% } %></div></div></td>
+<td class="p-3 text-brand-metal" dir="ltr"><%= u.email %></td>
+<td class="p-3 text-brand-muted" dir="ltr"><%= u.phone||'-' %></td>
+<td class="p-3 text-center"><% if(u.is_verified){ %><span class="badge badge-success"><%= isAr?'مفعل':'Verified' %></span><% }else{ %><span class="badge badge-warning"><%= isAr?'غير مفعل':'Unverified' %></span><% } %></td>
+<td class="p-3 text-xs text-brand-muted"><%= new Date(u.created_at).toLocaleDateString(isAr?'ar-EG':'en-US') %></td>
+<td class="p-3 text-center">
+<% if(locked){ %><span class="badge badge-primary"><%= rLbl(u.role) %></span><% }else{ %>
+<form action="/admin/users/<%= u.id %>/role" method="POST" data-auto-submit="true">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<select name="role" class="input-field !py-1.5 !px-2 text-xs w-36">
+<% ['customer','inventory','orders','manager'].forEach(rr=>{ %><option value="<%= rr %>" <%= u.role===rr?'selected':'' %>><%= rLbl(rr) %></option><% }) %>
+<% if(isAdminReq){ %><option value="admin" <%= u.role==='admin'?'selected':'' %>><%= rLbl('admin') %></option><% } %>
+</select>
+</form>
+<% } %>
+</td>
+<td class="p-3 text-end">
+<% if(!locked){ %>
+<form action="/admin/users/<%= u.id %>/delete" method="POST" data-confirm="<%= isAr?'تأكيد حذف هذا المستخدم؟':'Delete this user?' %>">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<button type="submit" class="btn-danger !py-1.5 !px-2.5 text-xs"><i class="fa-solid fa-trash"></i></button>
+</form>
+<% } %>
+</td>
+</tr>
+<% }) %>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('form[data-auto-submit] select').forEach(s=>s.addEventListener('change',()=>s.form&&s.form.submit()));document.querySelectorAll('form[data-confirm]').forEach(f=>f.addEventListener('submit',e=>{if(!confirm(f.getAttribute('data-confirm')||'Are you sure?'))e.preventDefault();}));});</script>
+<%- include('../layouts/footer') %>

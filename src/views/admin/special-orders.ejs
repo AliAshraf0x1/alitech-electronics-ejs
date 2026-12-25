@@ -1,0 +1,13 @@
+<%- include('../layouts/header') %>
+<div class="max-w-7xl mx-auto px-4 py-8">
+<%- include('../partials/adminNav') %>
+<h1 class="text-2xl font-black text-white mb-6"><i class="fa-solid fa-file-invoice text-brand-primary ml-2"></i> <%= t.admin.specialOrders %></h1>
+<div class="space-y-5"><% (orders||[]).forEach(o=>{ %><div class="glass-card p-5">
+<div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3 mb-4"><div><span class="font-extrabold text-brand-primary text-lg">#<%= o.id %></span> <span class="font-bold text-white mr-2"><%= o.name %></span> <span class="text-xs text-brand-muted" dir="ltr"><%= o.phone %></span></div>
+<form action="/admin/special-orders/<%= o.id %>/status" method="POST" data-auto-submit="true" class="flex items-center gap-2"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><select name="status" class="input-field !py-1.5 text-xs w-36"><option value="pending" <%= o.status==='pending'?'selected':'' %>>Pending</option><option value="reviewed" <%= o.status==='reviewed'?'selected':'' %>>Reviewed</option><option value="quoted" <%= o.status==='quoted'?'selected':'' %>>Quoted</option><option value="cancelled" <%= o.status==='cancelled'?'selected':'' %>>Cancelled</option></select></form></div>
+<table class="w-full text-xs text-start mb-3"><thead><tr class="text-brand-muted border-b border-white/10"><th class="py-1.5 text-start">Product</th><th class="py-1.5 text-center">Qty</th><th class="py-1.5 text-center">Target Price</th><th class="py-1.5 text-start">Reference</th></tr></thead><tbody><% (o.items||[]).forEach(it=>{ %><tr class="border-b border-white/5"><td class="py-1.5 text-white"><%= it.product_name %></td><td class="py-1.5 text-center"><%= it.quantity %></td><td class="py-1.5 text-center"><%= Number(it.target_price||0).toFixed(2) %></td><td class="py-1.5 text-brand-primary"><%= it.reference_url||'-' %></td></tr><% }) %></tbody></table>
+<% if(o.notes){ %><p class="text-xs text-brand-muted"><strong>Notes:</strong> <%= o.notes %></p><% } %>
+</div><% }) %></div>
+</div>
+<script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('form[data-auto-submit] select').forEach(s=>s.addEventListener('change',()=>s.form&&s.form.submit()));});</script>
+<%- include('../layouts/footer') %>

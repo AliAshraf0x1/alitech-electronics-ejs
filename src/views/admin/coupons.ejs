@@ -1,0 +1,20 @@
+<%- include('../layouts/header') %>
+<% const isAr=lang==='ar'; %>
+<div class="max-w-7xl mx-auto px-4 py-8">
+<%- include('../partials/adminNav') %>
+<h1 class="text-2xl font-black text-white mb-6"><i class="fa-solid fa-ticket text-brand-primary ml-2"></i> <%= t.admin.coupons %></h1>
+<div class="glass-card p-6 mb-6"><form action="/admin/coupons" method="POST" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 items-end">
+<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+<div><label class="input-label">Code</label><input type="text" name="code" class="input-field text-sm uppercase" required placeholder="ALI10"></div>
+<div><label class="input-label">Discount %</label><input type="number" name="discount_percent" min="1" max="100" class="input-field text-sm" required></div>
+<div><label class="input-label">Max Uses</label><input type="number" name="max_uses" min="1" value="100" class="input-field text-sm" required></div>
+<div><label class="input-label">Expiry</label><input type="date" name="expires_at" class="input-field text-sm"></div>
+<button type="submit" class="btn-primary py-2.5 text-sm"><i class="fa-solid fa-plus"></i> Create</button>
+</form></div>
+<div class="glass-card p-5 overflow-hidden"><table class="w-full text-sm text-start">
+<thead><tr class="text-xs text-brand-muted border-b border-white/10 bg-black/30"><th class="p-3 text-start">Code</th><th class="p-3 text-start">Discount</th><th class="p-3 text-start">Used / Max</th><th class="p-3 text-start">Expiry</th><th class="p-3 text-end">Actions</th></tr></thead>
+<tbody><% (coupons||[]).forEach(c=>{ %><tr class="border-b border-white/5"><td class="p-3 font-bold text-brand-primary"><%= c.code %></td><td class="p-3 text-white"><%= c.discount_percent %>%</td><td class="p-3 text-brand-muted"><%= c.used_count %> / <%= c.max_uses %></td><td class="p-3 text-brand-muted"><%= c.expires_at?new Date(c.expires_at).toLocaleDateString('en-GB'):'No Expiry' %></td><td class="p-3 text-end"><form action="/admin/coupons/<%= c.id %>/delete" method="POST" data-confirm="Delete coupon?"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit" class="btn-danger !py-1.5 !px-2.5 text-xs"><i class="fa-solid fa-trash"></i></button></form></td></tr><% }) %></tbody>
+</table></div>
+</div>
+<script>document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('form[data-confirm]').forEach(f=>f.addEventListener('submit',e=>{if(!confirm(f.getAttribute('data-confirm')||'Are you sure?'))e.preventDefault();}));});</script>
+<%- include('../layouts/footer') %>

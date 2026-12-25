@@ -1,0 +1,206 @@
+<%- include('../layouts/header') %>
+
+<section class="max-w-lg mx-auto px-4 py-10 animate-fadeIn">
+    <div class="glass-card p-8">
+        
+        <!-- رأس الصفحة -->
+        <div class="text-center mb-8">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-brand-primary/10 border border-brand-primary/40 flex items-center justify-center text-brand-primary text-3xl shadow-glow">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <h1 class="text-2xl font-extrabold text-white mb-1"><%= t.auth.registerTitle %></h1>
+            <p class="text-sm text-brand-muted"><%= t.siteName %></p>
+        </div>
+
+        <!-- عرض أخطاء التحقق -->
+        <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+            <div class="alert-error">
+                <ul class="list-disc list-inside space-y-1 text-sm">
+                    <% errors.forEach(err => { %>
+                        <li><%= err %></li>
+                    <% }) %>
+                </ul>
+            </div>
+        <% } %>
+
+        <!-- نموذج إنشاء الحساب -->
+        <form id="register-form" action="/auth/register" method="POST" class="space-y-4" novalidate>
+            <!-- CSRF Token -->
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+            <!-- الاسم الكامل -->
+            <div>
+                <label for="name" class="input-label">
+                    <i class="fa-solid fa-user text-brand-primary ml-1"></i>
+                    <%= t.auth.name %>
+                </label>
+                <input 
+                    type="text" 
+                    id="name" 
+                    name="name" 
+                    value="<%= old && old.name ? old.name : '' %>" 
+                    class="input-field" 
+                    placeholder="Ali Ahmed" 
+                    required 
+                    minlength="2"
+                    maxlength="100"
+                    autocomplete="name"
+                    autofocus>
+            </div>
+
+            <!-- البريد الإلكتروني -->
+            <div>
+                <label for="email" class="input-label">
+                    <i class="fa-solid fa-envelope text-brand-primary ml-1"></i>
+                    <%= t.auth.email %>
+                </label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    value="<%= old && old.email ? old.email : '' %>" 
+                    class="input-field" 
+                    placeholder="name@example.com" 
+                    dir="ltr"
+                    required 
+                    autocomplete="email">
+            </div>
+
+            <!-- رقم الهاتف (اختياري) -->
+            <div>
+                <label for="phone" class="input-label">
+                    <i class="fa-solid fa-phone text-brand-primary ml-1"></i>
+                    <%= t.auth.phone %> <span class="text-xs text-brand-muted font-normal">(اختياري / Optional)</span>
+                </label>
+                <input 
+                    type="tel" 
+                    id="phone" 
+                    name="phone" 
+                    value="<%= old && old.phone ? old.phone : '' %>" 
+                    class="input-field" 
+                    placeholder="010xxxxxxxx" 
+                    dir="ltr"
+                    maxlength="20"
+                    autocomplete="tel">
+            </div>
+
+            <!-- كلمة المرور -->
+            <div>
+                <label for="password" class="input-label">
+                    <i class="fa-solid fa-lock text-brand-primary ml-1"></i>
+                    <%= t.auth.password %>
+                </label>
+                <div class="relative">
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        class="input-field pl-10" 
+                        placeholder="••••••••" 
+                        dir="ltr"
+                        required 
+                        minlength="8"
+                        autocomplete="new-password">
+                    <button 
+                        type="button" 
+                        onclick="togglePassword('password', this)"
+                        class="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted hover:text-brand-primary transition">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+                <!-- شروط كلمة المرور -->
+                <p class="text-xs text-brand-muted mt-1.5 leading-relaxed">
+                    <i class="fa-solid fa-circle-info text-brand-primary ml-1"></i>
+                    يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل، حرف كبير (A-Z)، حرف صغير (a-z)، ورقم (0-9).
+                </p>
+            </div>
+
+            <!-- تأكيد كلمة المرور -->
+            <div>
+                <label for="confirm_password" class="input-label">
+                    <i class="fa-solid fa-lock text-brand-primary ml-1"></i>
+                    <%= t.auth.confirmPassword %>
+                </label>
+                <div class="relative">
+                    <input 
+                        type="password" 
+                        id="confirm_password" 
+                        name="confirm_password" 
+                        class="input-field pl-10" 
+                        placeholder="••••••••" 
+                        dir="ltr"
+                        required 
+                        autocomplete="new-password">
+                    <button 
+                        type="button" 
+                        onclick="togglePassword('confirm_password', this)"
+                        class="absolute left-3 top-1/2 -translate-y-1/2 text-brand-muted hover:text-brand-primary transition">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+                <p id="password-match-msg" class="text-xs text-brand-danger mt-1 hidden">
+                    كلمتا المرور غير متطابقتين.
+                </p>
+            </div>
+
+            <!-- زر إنشاء الحساب -->
+            <button type="submit" class="btn-primary w-full py-3 text-base mt-2">
+                <i class="fa-solid fa-user-check"></i>
+                <span><%= t.auth.registerBtn %></span>
+            </button>
+        </form>
+
+        <!-- رابط تسجيل الدخول -->
+        <div class="mt-6 pt-5 border-t border-white/10 text-center text-sm text-brand-muted">
+            <span><%= t.auth.haveAccount %></span>
+            <a href="/auth/login" class="text-brand-primary font-bold hover:underline mr-1">
+                <%= t.nav.login %>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<script>
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    // التحقق من تطابق كلمتي المرور قبل الإرسال
+    const form = document.getElementById('register-form');
+    const pass = document.getElementById('password');
+    const confirmPass = document.getElementById('confirm_password');
+    const matchMsg = document.getElementById('password-match-msg');
+
+    function checkMatch() {
+        if (confirmPass.value && pass.value !== confirmPass.value) {
+            matchMsg.classList.remove('hidden');
+            return false;
+        } else {
+            matchMsg.classList.add('hidden');
+            return true;
+        }
+    }
+
+    pass.addEventListener('input', checkMatch);
+    confirmPass.addEventListener('input', checkMatch);
+
+    form.addEventListener('submit', (e) => {
+        if (!checkMatch()) {
+            e.preventDefault();
+            confirmPass.focus();
+        }
+    });
+</script>
+
+<%- include('../layouts/footer') %>

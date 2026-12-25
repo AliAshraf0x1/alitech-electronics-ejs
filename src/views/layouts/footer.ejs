@@ -1,0 +1,32 @@
+</main>
+<footer class="mt-16 bg-brand-card/90 border-t border-brand-primary/20">
+<div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+<div>
+<a href="/" class="inline-flex items-center mb-4" title="<%= t.siteName %>"><img src="/images/logo.png" alt="AliTech Electronics" class="h-16 w-auto object-contain drop-shadow-[0_0_10px_rgba(0,168,232,0.4)]"></a>
+<p class="text-sm text-brand-muted leading-relaxed"><%= t.tagline %></p>
+</div>
+<div>
+<h3 class="text-brand-primary font-bold mb-4 text-base"><%= t.nav.home %></h3>
+<ul class="space-y-2 text-sm text-brand-muted">
+<li><a href="/products" class="hover:text-brand-primary transition flex items-center gap-2"><i class="fa-solid fa-angle-left text-[10px]"></i><span><%= t.nav.products %></span></a></li>
+<li><a href="/special-order" class="hover:text-brand-primary transition flex items-center gap-2"><i class="fa-solid fa-angle-left text-[10px]"></i><span><%= t.nav.specialOrder %></span></a></li>
+<li><a href="/support" class="hover:text-brand-primary transition flex items-center gap-2"><i class="fa-solid fa-angle-left text-[10px]"></i><span><%= t.nav.support %></span></a></li>
+<li><a href="/policies" class="hover:text-brand-primary transition flex items-center gap-2"><i class="fa-solid fa-angle-left text-[10px]"></i><span><%= t.footer.returnPolicy %></span></a></li>
+</ul>
+</div>
+<div>
+<h3 class="text-brand-primary font-bold mb-4 text-base"><%= t.footer.contactUs %></h3>
+<ul class="space-y-3 text-sm text-brand-muted">
+<li><a href="https://wa.me/201109548290" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition flex items-center gap-2.5"><i class="fa-brands fa-whatsapp text-emerald-400 text-base"></i><span dir="ltr">01109548290</span></a></li>
+<li><a href="/policies" class="hover:text-brand-primary transition flex items-center gap-2.5"><i class="fa-solid fa-shield-halved text-brand-primary"></i><span><%= t.footer.policies %></span></a></li>
+<li class="pt-2"><div class="inline-flex items-center gap-2 bg-black/40 border border-brand-primary/20 rounded-lg px-3 py-2 text-xs text-brand-muted"><i class="fa-solid fa-location-dot text-brand-primary"></i><span>Assiut, Egypt</span></div></li>
+</ul>
+</div>
+</div>
+<div class="border-t border-white/5 bg-black/40 py-4 text-center text-xs text-brand-muted">
+<p>&copy; <%= new Date().getFullYear() %> AliTech Electronics. <%= t.footer.rights %></p>
+</div>
+</footer>
+<script src="/js/cart.js" defer></script>
+</body>
+</html>
