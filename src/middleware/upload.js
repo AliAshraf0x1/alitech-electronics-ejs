@@ -1,0 +1,15 @@
+const multer=require('multer'),path=require('path'),fs=require('fs'),crypto=require('crypto');
+const uploadRoot=path.join(__dirname,'../../uploads');
+['products','banners','payments','support'].forEach(d=>{const f=path.join(uploadRoot,d);if(!fs.existsSync(f))fs.mkdirSync(f,{recursive:true});});
+const IMG_MIME=new Set(['image/jpeg','image/png','image/webp']);
+const ALLOWED_MIME=new Set(['image/jpeg','image/png','image/webp','image/gif','application/pdf','application/zip','application/x-zip-compressed','application/x-rar-compressed','application/vnd.rar','text/plain','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+const BLOCKED_EXT=new Set(['.exe','.bat','.cmd','.sh','.js','.html','.htm','.xhtml','.xht','.svg','.php','.msi','.dll','.xml','.json','.jar','.com','.scr','.pif','.vbs','.wsf','.ps1','.hta','.php3','.php4','.php5','.phtml','.cgi','.pl','.py','.rb','.asp','.aspx','.jsp']);
+const makeStorage=sub=>multer.diskStorage({destination:(req,file,cb)=>cb(null,path.join(uploadRoot,sub)),filename:(req,file,cb)=>{const ext=path.extname(file.originalname).toLowerCase(),safeExt=BLOCKED_EXT.has(ext)?'':(ext||'.bin');cb(null,`${Date.now()}-${crypto.randomBytes(8).toString('hex')}${safeExt}`);}});
+const imgFilter=(req,file,cb)=>{const ext=path.extname(file.originalname).toLowerCase();if(BLOCKED_EXT.has(ext)||!IMG_MIME.has(file.mimetype))return cb(new Error('نوع الملف غير مسموح'));cb(null,true);};
+const supportFilter=(req,file,cb)=>{const ext=path.extname(file.originalname).toLowerCase();if(BLOCKED_EXT.has(ext)||!ALLOWED_MIME.has(file.mimetype))return cb(new Error('نوع الملف غير مسموح'));cb(null,true);};
+const uploadProducts=multer({storage:makeStorage('products'),limits:{fileSize:5*1024*1024,files:5},fileFilter:imgFilter});
+const uploadBanner=multer({storage:makeStorage('banners'),limits:{fileSize:5*1024*1024},fileFilter:imgFilter});
+const uploadCsv=multer({storage:multer.memoryStorage(),limits:{fileSize:2*1024*1024}});
+const uploadSupport=multer({storage:makeStorage('support'),limits:{fileSize:5*1024*1024},fileFilter:supportFilter});
+const uploadPaymentProof=multer({storage:makeStorage('payments'),limits:{fileSize:5*1024*1024},fileFilter:imgFilter});
+module.exports={uploadProducts,uploadBanner,uploadCsv,uploadSupport,uploadPaymentProof};
